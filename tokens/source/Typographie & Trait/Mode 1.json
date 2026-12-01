@@ -1,17 +1,50 @@
 {
   "Typographie": {
-    "font_size_hero": { "$value": 64, "$type": "dimension" },
-    "font_size_h1": { "$value": 48, "$type": "dimension" },
-    "font_size_h2": { "$value": 36, "$type": "dimension" },
-    "font_size_h3": { "$value": 28, "$type": "dimension" },
-    "font_size_h4": { "$value": 20, "$type": "dimension" },
-    "font_size_body_large": { "$value": 18, "$type": "dimension" },
-    "font_size_body": { "$value": 16, "$type": "dimension" },
-    "font_size_body_small": { "$value": 14, "$type": "dimension" },
-    "font_size_label": { "$value": 12, "$type": "dimension" }
+    "font_size_hero": {
+      "value": 64,
+      "type": "number"
+    },
+    "font_size_h1": {
+      "value": 48,
+      "type": "number"
+    },
+    "font_size_h2": {
+      "value": 36,
+      "type": "number"
+    },
+    "font_size_h3": {
+      "value": 28,
+      "type": "number"
+    },
+    "font_size_h4": {
+      "value": 20,
+      "type": "number"
+    },
+    "font_size_body_large": {
+      "value": 18,
+      "type": "number"
+    },
+    "font_size_body": {
+      "value": 16,
+      "type": "number"
+    },
+    "font_size_body_small": {
+      "value": 14,
+      "type": "number"
+    },
+    "font_size_label": {
+      "value": 12,
+      "type": "number"
+    }
   },
   "Trait": {
-    "stroke_default": { "$value": 1.5, "$type": "dimension" },
-    "stroke_focus": { "$value": 2, "$type": "dimension" }
+    "stroke_default": {
+      "value": 1.5,
+      "type": "number"
+    },
+    "stroke_focus": {
+      "value": 2,
+      "type": "number"
+    }
   }
 }
