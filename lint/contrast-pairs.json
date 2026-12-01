@@ -22,5 +22,23 @@
     "fg": "border-focus",
     "bg": "bg-primary",
     "min": 3
+  },
+  {
+    "name": "Texte d’erreur sur fond d’erreur",
+    "fg": "status-error-text",
+    "bg": "status-error-bg",
+    "min": 4.5
+  },
+  {
+    "name": "Texte de tag sur fond de tag",
+    "fg": "tag-text",
+    "bg": "tag-bg",
+    "min": 4.5
+  },
+  {
+    "name": "Bordure d’avertissement sur fond d’avertissement",
+    "fg": "status-warning-border",
+    "bg": "status-warning-bg",
+    "min": 3
   }
 ]
