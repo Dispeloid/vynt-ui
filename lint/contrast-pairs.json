@@ -24,6 +24,12 @@
     "min": 3
   },
   {
+    "name": "Bordure de champ sur fond secondaire",
+    "fg": "border-default",
+    "bg": "bg-secondary",
+    "min": 3
+  },
+  {
     "name": "Texte d’erreur sur fond d’erreur",
     "fg": "status-error-text",
     "bg": "status-error-bg",
