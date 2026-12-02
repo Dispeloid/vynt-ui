@@ -73,9 +73,9 @@
           "STROKE_COLOR"
         ]
       },
-      "value": "{Neutral.neutral-600}",
+      "value": "{Neutral.neutral-400}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-400 (3,19:1 sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "border_focus": {
       "$extensions": {
