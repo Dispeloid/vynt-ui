@@ -12,7 +12,7 @@
 - `neutral` : fonds, textes, bordures (50 à 950)
 - `red` : signature unique, ancrée sur `red-600`
 - `ambiance` : teal, ochre, brown, sage, navy. Réservée au traitement des images, jamais à l'interface.
-- `error`, `warning`, `info`, `success` : statuts, réservés au formulaire de contact
+- `error`, `warning`, `info`, `success` : statuts, réservés aux messages d'état (formulaire de contact, résultats d'audit de VYNT Acces)
 
 ## Espacements et rayons
 
@@ -24,7 +24,7 @@
 1. Un composant utilise une sémantique, jamais une primitive.
 2. Le rouge de marque passe uniquement par `--accent` et ses dérivés.
 3. Pas de dégradé, pas d'effet de texture sur l'interface.
-4. Les tokens de statut ne servent que dans le formulaire de contact.
+4. Les tokens de statut ne servent qu'aux messages d'état : les retours du formulaire de contact du portfolio et les résultats d'audit de VYNT Acces (erreur détectée, à vérifier, aucune erreur). Jamais pour décorer, et toujours doublés par un texte : la couleur seule ne porte pas l'information (RGAA 3.1). Décidé le 03/12/2026 ; tout autre usage demande une nouvelle décision.
 
 ## Exception
 
