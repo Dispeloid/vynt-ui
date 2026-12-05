@@ -4,6 +4,17 @@
   "description": "VYNT UI : tokens, lint et icônes du design system de Lyes Ouahrani.",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "vynt-lint": "lint/lint-tokens.mjs",
+    "vynt-tokens": "scripts/build-tokens.mjs"
+  },
+  "files": [
+    "tokens/",
+    "lint/lint-tokens.mjs",
+    "scripts/build-tokens.mjs",
+    "docs/",
+    "icons/"
+  ],
   "scripts": {
     "build": "node scripts/build-tokens.mjs",
     "lint": "node lint/lint-tokens.mjs",
@@ -11,7 +22,8 @@
     "lint:derive": "node scripts/expect-fail.mjs lint/fixtures/derive",
     "contrast": "node scripts/check-contrast.mjs",
     "contrast:strict": "node scripts/check-contrast.mjs --strict",
-    "test": "npm run build && npm run lint && npm run lint:fixture && npm run lint:derive && npm run contrast && npm run test:figma-plugin",
-    "test:figma-plugin": "node figma-plugin/test.mjs"
+    "test": "npm run build && npm run lint && npm run lint:fixture && npm run lint:derive && npm run test:lint && npm run contrast && npm run test:figma-plugin",
+    "test:figma-plugin": "node figma-plugin/test.mjs",
+    "test:lint": "node scripts/test-lint.mjs"
   }
 }

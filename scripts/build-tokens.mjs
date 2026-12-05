@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Transforme les tokens exportés depuis Figma (Tokens Studio) en variables CSS.
 // Sans dépendances. Usage : node scripts/build-tokens.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
