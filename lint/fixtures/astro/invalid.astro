@@ -1,0 +1,20 @@
+---
+// En-tête : règles JS (couleurs et primitives refusées, pixels permis)
+import gsap from "gsap";
+const accent = "#B01E28";
+const largeur = "320px";
+---
+<section class="hero" style="padding: 24px; color: var(--accent)">
+  <a href="#add">Ajouter</a>
+  <div style={{ background: "#0d0d0f" }}></div>
+</section>
+
+<style>
+  .hero { color: var(--red-600); gap: var(--spacing-200); }
+  @media (min-width: 768px) { .hero { gap: var(--spacing-300); } }
+  @media (min-width: 900px) { .hero { gap: var(--spacing-400); } }
+</style>
+
+<script>
+  gsap.to(".hero", { x: 120, width: "320px", color: "#fff" });
+</script>

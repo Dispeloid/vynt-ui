@@ -19,7 +19,7 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 ```bash
 npm run build      # génère tokens/dist/tokens.css
 npm run lint       # refuse les valeurs en dur
-npm test           # build, lint et test de la fixture
+npm test           # build, lint, tests du lint, contrastes et plugin
 ```
 
 Aucune dépendance : Node 22 suffit.
@@ -34,16 +34,44 @@ Aucune dépendance : Node 22 suffit.
 }
 ```
 
-## Consommer les tokens
+## Utiliser VYNT UI dans un projet
 
-Deux façons, selon ton besoin :
+Installer une version figée, depuis son tag :
 
-- **Depuis une version publiée** (recommandé) : télécharge `tokens.css` depuis la release souhaitée.
-  ```bash
-  curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.1.0/tokens.css
-  ```
-  Chaque version correspond à un état figé du système.
-- **Depuis les sources** : `npm run build` génère `tokens/dist/tokens.css` à partir de `tokens/source/`.
+```bash
+npm install --save-dev github:Dispeloid/vynt-ui#v0.1.0
+```
+
+Puis, dans le `package.json` du projet :
+
+```json
+"scripts": {
+  "tokens": "vynt-tokens",
+  "lint:tokens": "vynt-lint src"
+}
+```
+
+- `vynt-tokens` génère `node_modules/vynt-ui/tokens/dist/tokens.css`, à importer avec `@import "vynt-ui/tokens/dist/tokens.css";`. À lancer après chaque installation, par exemple dans `predev` et `prebuild`.
+- `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
+
+Sans installation, `tokens.css` est aussi joint à chaque release :
+
+```bash
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.1.0/tokens.css
+```
+
+## Lint
+
+| Fichier | Ce qui est vérifié | Refus |
+|---|---|---|
+| `.css` | tout le fichier | couleur hexadécimale, taille en `px`, primitive |
+| `.astro`, `.html` | `<style>`, `style="…"`, `style={…}`, `define:vars={…}` | couleur hexadécimale, taille en `px`, primitive |
+| `.astro`, `.html` | en-tête `---`, `<script>` | couleur hexadécimale, primitive |
+| `.js`, `.mjs`, `.ts`, `.tsx` | tout le fichier | couleur hexadécimale, primitive |
+
+Les pixels restent permis en JavaScript (valeurs d'animation). Exceptions : voir `docs/tokens.md`.
+
+Codes de sortie : `0` conforme, `1` valeurs en dur trouvées, `2` chemin introuvable ou aucun fichier à vérifier.
 
 ## Publier une version
 

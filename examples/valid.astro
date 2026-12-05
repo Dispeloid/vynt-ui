@@ -1,0 +1,25 @@
+---
+// Exemple conforme : composant Astro qui ne consomme que des sémantiques.
+const { titre } = Astro.props;
+---
+<article class="card">
+  <h2>{titre}</h2>
+  <a href="#add" style="color: var(--link-default)">Ajouter</a>
+</article>
+
+<style>
+  .card {
+    background: var(--bg-secondary);
+    border: var(--stroke-default) solid var(--border-default);
+    border-radius: var(--border-radius-100);
+    padding: var(--spacing-200);
+  }
+  @media (min-width: 768px) {
+    .card { padding: var(--spacing-300); }
+  }
+</style>
+
+<script>
+  import gsap from "gsap";
+  gsap.from(".card", { y: 24, opacity: 0, duration: 0.6 });
+</script>

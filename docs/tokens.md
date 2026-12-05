@@ -26,6 +26,7 @@
 3. Pas de dégradé, pas d'effet de texture sur l'interface.
 4. Les tokens de statut ne servent qu'aux messages d'état : les retours du formulaire de contact du portfolio et les résultats d'audit de VYNT Acces (erreur détectée, à vérifier, aucune erreur). Jamais pour décorer, et toujours doublés par un texte : la couleur seule ne porte pas l'information (RGAA 3.1). Décidé le 03/12/2026 ; tout autre usage demande une nouvelle décision.
 
-## Exception
+## Exceptions
 
-La marge de 2 px et le trait de 1,5 px sont des exceptions, limitées à la construction des icônes (`icons/`). Ces valeurs ne sont pas des tokens d'espacement et ne servent jamais à espacer des éléments dans une page.
+- **Icônes** : la marge de 2 px et le trait de 1,5 px sont limités à la construction des icônes (`icons/`). Ces valeurs ne sont pas des tokens d'espacement et ne servent jamais à espacer des éléments dans une page.
+- **Points de rupture** : `768px` et `1024px` sont permis dans les conditions `@media` et `@container`, où une variable CSS ne peut pas servir. Aucune autre valeur en pixels n'y est acceptée.
