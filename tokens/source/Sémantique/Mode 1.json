@@ -254,7 +254,7 @@
   },
   "Effect": {
     "shadow_print_color": {
-      "value": "{Background.bg_primary}",
+      "value": "{Background.bg_tertiary}",
       "type": "color",
       "description": "À VALIDER — Alias conservatoire vers Background/bg_primary (neutral-950). Non appliqué. Choisir entre les aperçus A : Background/bg_tertiary et B : Accent/accent_subtle."
     }
