@@ -156,24 +156,36 @@ await test("un changement dans Figma apparaît dans le diff de la pull request",
   const neutral800 = vars.find((v) => v.name === "Neutral/neutral-800");
   const modeId = Object.keys(shadow.valuesByMode)[0];
   shadow.setValueForMode(modeId, { type: "VARIABLE_ALIAS", id: neutral800.id });
-  shadow.description = "Nouvelle description";
+  // Apostrophe droite tapée au clavier à la place de l'apostrophe typographique du dépôt
+  const warning = vars.find((v) => v.name === "Status/status_warning_bg");
+  const original = warning.description;
+  const at = original.indexOf("’");
+  assert.ok(at > 0, "la description du dépôt contient une apostrophe typographique");
+  warning.description = original.replace("’", "'");
 
   const { files } = await context.exportFiles();
   const diff = lib.diffFiles(repoFiles, files);
   assert.equal(diff.length, 1);
   assert.equal(diff[0].path, "tokens/source/Sémantique/Mode 1.json");
   assert.deepEqual(diff[0].changes, [
+    "Status.status_warning_bg : description modifiée\n" +
+      "dépôt : « " + original + " »\n" +
+      "Figma : « " + warning.description + " »\n" +
+      "premier écart au caractère " + (at + 1) + " : « ’ » (U+2019) → « ' » (U+0027)",
     "Effect.shadow_print_color : {Background.bg_tertiary} → {Neutral.neutral-800}",
-    "Effect.shadow_print_color : description modifiée",
   ]);
-  assert.match(lib.prBody(diff, "VYNT"), /shadow_print_color : \{Background\.bg_tertiary\} → \{Neutral\.neutral-800\}/);
+  const body = lib.prBody(diff, "VYNT");
+  assert.match(body, /- Effect\.shadow_print_color : \{Background\.bg_tertiary\} → \{Neutral\.neutral-800\}/);
+  assert.match(body, /- Status\.status_warning_bg : description modifiée\n  - dépôt : « /);
+
+  warning.description = original;
 });
 
 await test("l'import depuis le dépôt remet la valeur de Figma", async () => {
   const plan = await context.importFiles(repoFiles, false);
   assert.equal(plan.updated.length, 1);
   assert.equal(plan.updated[0].name, "Sémantique/Mode 1 : Effect/shadow_print_color");
-  assert.deepEqual(plan.updated[0].changes, ["valeur : {Neutral.neutral-800} → {Background.bg_tertiary}", "description"]);
+  assert.deepEqual(plan.updated[0].changes, ["valeur : {Neutral.neutral-800} → {Background.bg_tertiary}"]);
 
   await context.importFiles(repoFiles, true);
   const { files } = await context.exportFiles();

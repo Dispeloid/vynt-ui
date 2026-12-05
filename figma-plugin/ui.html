@@ -40,7 +40,8 @@
   .file-name { font-weight: 600; word-break: break-all; }
   .tag { font-weight: 400; color: var(--figma-color-text-secondary); }
   ul { margin: 2px 0 0; padding-left: 16px; max-height: 160px; overflow: auto; }
-  li { word-break: break-word; }
+  li { word-break: break-word; white-space: pre-wrap; margin-bottom: 4px; }
+  ul { max-height: 320px; }
   code { font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; }
   a { color: var(--figma-color-text-brand); }
 </style>
@@ -113,6 +114,29 @@ function fmt(v) {
   return typeof v === "string" ? v : JSON.stringify(v);
 }
 
+// Montre un caractère invisible ou ambigu de façon lisible.
+function showChar(c) {
+  if (c === undefined) return "fin du texte";
+  if (c === " ") return "espace";
+  if (c === " ") return "espace insécable";
+  if (c === " ") return "espace fine insécable";
+  if (c === "\n") return "retour à la ligne";
+  if (c === "\t") return "tabulation";
+  return "« " + c + " » (U+" + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0") + ")";
+}
+
+// Changement de texte sur plusieurs lignes : titre, avant, après, premier écart.
+function describeTextChange(title, before, after) {
+  var i = 0;
+  while (i < before.length && i < after.length && before[i] === after[i]) i++;
+  return [
+    title + " modifiée",
+    "dépôt : « " + (before || "(vide)") + " »",
+    "Figma : « " + (after || "(vide)") + " »",
+    "premier écart au caractère " + (i + 1) + " : " + showChar(before[i]) + " → " + showChar(after[i]),
+  ].join("\n");
+}
+
 // Compare deux jeux de fichiers { chemin: texte } et décrit les changements token par token.
 function diffFiles(oldFiles, newFiles) {
   var paths = Object.keys(oldFiles).concat(Object.keys(newFiles))
@@ -136,7 +160,7 @@ function diffFiles(oldFiles, newFiles) {
       var x = a[name], y = b[name];
       if (fmt(x.value) !== fmt(y.value)) entry.changes.push(name + " : " + fmt(x.value) + " → " + fmt(y.value));
       if (x.type !== y.type) entry.changes.push(name + " : type " + x.type + " → " + y.type);
-      if (x.description !== y.description) entry.changes.push(name + " : description modifiée");
+      if (x.description !== y.description) entry.changes.push(describeTextChange(name + " : description", x.description, y.description));
       if (JSON.stringify(x.scopes) !== JSON.stringify(y.scopes)) {
         entry.changes.push(name + " : portée " + (x.scopes || ["ALL_SCOPES"]).join(", ") + " → " + (y.scopes || ["ALL_SCOPES"]).join(", "));
       }
@@ -161,7 +185,9 @@ function prBody(diff, fileName) {
   diff.forEach(function (f) {
     lines.push("### `" + f.path + "` (" + f.status + ")");
     f.changes.forEach(function (c) {
-      if (count++ < 300) lines.push("- " + c);
+      if (count++ >= 300) return;
+      // Les lignes de détail deviennent des sous-puces
+      c.split("\n").forEach(function (line, i) { lines.push((i ? "  - " : "- ") + line); });
     });
     lines.push("");
   });
