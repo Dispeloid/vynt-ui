@@ -1,0 +1,230 @@
+// Teste le plugin VYNT Sync sans Figma : code.js tourne contre une fausse API de variables.
+// 1. Les tokens du dépôt sont importés dans un Figma vide.
+// 2. L'export de ce Figma doit redonner les fichiers du dépôt à l'octet près.
+// Usage : node figma-plugin/test.mjs
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, dirname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+
+// ---------- Fichiers du dépôt ----------
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    return statSync(p).isDirectory() ? walk(p) : name.endsWith(".json") ? [p] : [];
+  });
+}
+
+const repoFiles = {};
+for (const p of walk(join(root, "tokens", "source"))) {
+  const path = relative(root, p).split("\\").join("/");
+  repoFiles[path] = readFileSync(p, "utf8").replace(/\r\n/g, "\n"); // git stocke les fichiers en LF
+}
+
+// ---------- Fausse API Figma ----------
+
+function createFakeFigma() {
+  let next = 1;
+  const collections = [];
+  const variables = new Map();
+
+  function makeCollection(name) {
+    const col = {
+      id: "col" + next++,
+      name,
+      modes: [{ modeId: "m" + next++, name: "Mode 1" }],
+      variableIds: [],
+      renameMode(id, newName) { col.modes.find((m) => m.modeId === id).name = newName; },
+      addMode(newName) { const id = "m" + next++; col.modes.push({ modeId: id, name: newName }); return id; },
+    };
+    collections.push(col);
+    return col;
+  }
+
+  const api = {
+    getLocalVariableCollectionsAsync: async () => collections.slice(),
+    getLocalVariablesAsync: async () => [...variables.values()],
+    getVariableByIdAsync: async (id) => variables.get(id) || null,
+    createVariableCollection: makeCollection,
+    createVariable(name, col, resolvedType) {
+      if (typeof col !== "object") throw new Error("createVariable attend une collection");
+      const v = {
+        id: "v" + next++, name, resolvedType, description: "", scopes: ["ALL_SCOPES"],
+        variableCollectionId: col.id, valuesByMode: {},
+        setValueForMode(modeId, value) { v.valuesByMode[modeId] = value; },
+      };
+      variables.set(v.id, v);
+      col.variableIds.push(v.id);
+      return v;
+    },
+    createVariableAlias: (v) => ({ type: "VARIABLE_ALIAS", id: v.id }),
+  };
+
+  const ui = { posted: [], onmessage: null, postMessage(m) { ui.posted.push(m); } };
+  const storage = new Map();
+  return {
+    variables: api,
+    ui,
+    root: { name: "VYNT (test)" },
+    showUI() {},
+    notify() {},
+    openExternal() {},
+    clientStorage: {
+      getAsync: async (k) => storage.get(k),
+      setAsync: async (k, v) => { storage.set(k, v); },
+    },
+    _variables: variables,
+  };
+}
+
+function loadPlugin() {
+  const figma = createFakeFigma();
+  const context = vm.createContext({ figma, __html__: "", console });
+  vm.runInContext(readFileSync(join(here, "code.js"), "utf8"), context, { filename: "code.js" });
+  return { figma, context };
+}
+
+function loadUiLib() {
+  const html = readFileSync(join(here, "ui.html"), "utf8");
+  const src = html.match(/<script id="lib">([\s\S]*?)<\/script>/)[1];
+  const context = vm.createContext({ atob, TextDecoder, Uint8Array });
+  vm.runInContext(src, context, { filename: "ui.html#lib" });
+  return context;
+}
+
+// ---------- Tests ----------
+
+let passed = 0;
+async function test(name, fn) {
+  await fn();
+  passed++;
+  console.log("OK : " + name);
+}
+
+const { figma, context: raw } = loadPlugin();
+const rawLib = loadUiLib();
+
+// Les objets créés dans vm ont un autre prototype : on les ramène en JSON avant de comparer.
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const context = {
+  importFiles: async (files, apply) => plain(await raw.importFiles(files, apply)),
+  exportFiles: async () => plain(await raw.exportFiles()),
+  toHex: raw.toHex,
+  fromHex: raw.fromHex,
+};
+const lib = {
+  diffFiles: (a, b) => plain(rawLib.diffFiles(a, b)),
+  prBody: rawLib.prBody,
+};
+
+await test("import des tokens du dépôt dans un Figma vide", async () => {
+  const plan = await context.importFiles(repoFiles, false);
+  assert.deepEqual(plan.errors, []);
+  assert.ok(plan.created.length > 100, "toutes les variables doivent être prévues à la création");
+  assert.equal(figma._variables.size, 0, "l'aperçu ne doit rien modifier");
+
+  const report = await context.importFiles(repoFiles, true);
+  assert.deepEqual(report.errors, []);
+  assert.equal(report.created.length, plan.created.length);
+  assert.deepEqual(report.collectionsCreated, ["Primitives", "Sémantique", "Spacing & Border", "Typographie & Trait"]);
+});
+
+await test("l'export redonne exactement les fichiers du dépôt", async () => {
+  const { files, problems } = await context.exportFiles();
+  assert.deepEqual(problems, []);
+  assert.deepEqual(Object.keys(files).sort(), Object.keys(repoFiles).sort());
+  for (const path of Object.keys(repoFiles)) assert.equal(files[path], repoFiles[path], path);
+  assert.deepEqual(lib.diffFiles(repoFiles, files), []);
+});
+
+await test("un second import ne change rien", async () => {
+  const report = await context.importFiles(repoFiles, false);
+  assert.deepEqual(report.errors, []);
+  assert.equal(report.created.length + report.updated.length, 0);
+  assert.deepEqual(report.extra, []);
+  assert.ok(report.unchanged > 100);
+});
+
+await test("un changement dans Figma apparaît dans le diff de la pull request", async () => {
+  const vars = [...figma._variables.values()];
+  const shadow = vars.find((v) => v.name === "Effect/shadow_print_color");
+  const neutral800 = vars.find((v) => v.name === "Neutral/neutral-800");
+  const modeId = Object.keys(shadow.valuesByMode)[0];
+  shadow.setValueForMode(modeId, { type: "VARIABLE_ALIAS", id: neutral800.id });
+  shadow.description = "Nouvelle description";
+
+  const { files } = await context.exportFiles();
+  const diff = lib.diffFiles(repoFiles, files);
+  assert.equal(diff.length, 1);
+  assert.equal(diff[0].path, "tokens/source/Sémantique/Mode 1.json");
+  assert.deepEqual(diff[0].changes, [
+    "Effect.shadow_print_color : {Background.bg_tertiary} → {Neutral.neutral-800}",
+    "Effect.shadow_print_color : description modifiée",
+  ]);
+  assert.match(lib.prBody(diff, "VYNT"), /shadow_print_color : \{Background\.bg_tertiary\} → \{Neutral\.neutral-800\}/);
+});
+
+await test("l'import depuis le dépôt remet la valeur de Figma", async () => {
+  const plan = await context.importFiles(repoFiles, false);
+  assert.equal(plan.updated.length, 1);
+  assert.equal(plan.updated[0].name, "Sémantique/Mode 1 : Effect/shadow_print_color");
+  assert.deepEqual(plan.updated[0].changes, ["valeur : {Neutral.neutral-800} → {Background.bg_tertiary}", "description"]);
+
+  await context.importFiles(repoFiles, true);
+  const { files } = await context.exportFiles();
+  assert.deepEqual(lib.diffFiles(repoFiles, files), []);
+});
+
+await test("une variable absente du dépôt est signalée, jamais supprimée", async () => {
+  const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c) => c.name === "Primitives");
+  figma.variables.createVariable("Red/red-1000", col, "COLOR");
+  const plan = await context.importFiles(repoFiles, true);
+  assert.deepEqual(plan.extra, ["Primitives : Red/red-1000"]);
+  assert.ok([...figma._variables.values()].some((v) => v.name === "Red/red-1000"));
+});
+
+await test("les erreurs du dépôt sont signalées sans bloquer le reste", async () => {
+  const broken = { ...repoFiles };
+  const sem = JSON.parse(broken["tokens/source/Sémantique/Mode 1.json"]);
+  sem.Tag.tag_text.value = "{Text.inexistant}";
+  broken["tokens/source/Sémantique/Mode 1.json"] = JSON.stringify(sem, null, 2);
+  const plan = await context.importFiles(broken, false);
+  assert.equal(plan.errors.length, 1);
+  assert.match(plan.errors[0], /tag_text.*alias vers une variable inconnue/);
+});
+
+await test("couleurs : conversion hexadécimale aller-retour", () => {
+  for (const hex of ["#000000", "#ffffff", "#c93542", "#0d0d0f", "#c9354280"]) {
+    assert.equal(context.toHex(context.fromHex(hex)), hex);
+  }
+  assert.equal(context.toHex(context.fromHex("#FFF")), "#ffffff");
+});
+
+await test("les messages de l'interface passent par figma.ui.onmessage", async () => {
+  await figma.ui.onmessage({ type: "export" });
+  const msg = figma.ui.posted.at(-1);
+  assert.equal(msg.type, "exported", msg.message);
+  assert.ok(msg.files["tokens/source/$metadata.json"]);
+  // Red/red-1000, créée sans valeur au test précédent, est signalée et pas exportée
+  assert.deepEqual(plain(msg.problems), ["Primitives/Value : Red/red-1000 n'a pas de valeur dans ce mode (ignorée)"]);
+  assert.doesNotMatch(msg.files["tokens/source/Primitives/Value.json"], /red-1000/);
+});
+
+await test("les scripts de l'interface se compilent", () => {
+  const html = readFileSync(join(here, "ui.html"), "utf8");
+  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 2);
+  scripts.forEach((m, i) => new vm.Script(m[1], { filename: "ui.html#" + i }));
+});
+
+await test("code.js évite la syntaxe que le bac à sable de Figma ne garantit pas", () => {
+  const code = readFileSync(join(here, "code.js"), "utf8").replace(/\/\/.*$/gm, "");
+  assert.doesNotMatch(code, /\?\.|\?\?/);
+});
+
+console.log(`\n${passed} test(s) du plugin réussi(s).`);

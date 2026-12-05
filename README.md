@@ -6,7 +6,8 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 
 ## Contenu
 
-- `tokens/source/` : export Tokens Studio (primitives, sémantiques, espacement et rayons)
+- `tokens/source/` : tokens au format Tokens Studio (primitives, sémantiques, espacement et rayons), synchronisés avec Figma par le plugin
+- `figma-plugin/` : plugin Figma VYNT Sync, qui ouvre une pull request depuis Figma et met à jour Figma depuis le dépôt (voir son README)
 - `tokens/dist/tokens.css` : variables CSS générées à partir de l'export
 - `lint/` : vérification qui refuse les couleurs et les tailles écrites en dur
 - `icons/` : règles et, à terme, les SVG des icônes
