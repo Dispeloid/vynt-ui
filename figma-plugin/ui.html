@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  /* Couleurs du thème Figma (themeColors: true) : le plugin suit le mode clair ou sombre de l'app. */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px;
+    font: 12px/1.45 Inter, system-ui, sans-serif;
+    color: var(--figma-color-text);
+    background: var(--figma-color-bg);
+  }
+  h2 { font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+  p { margin: 0 0 8px; color: var(--figma-color-text-secondary); }
+  section { border: 1px solid var(--figma-color-border); border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+  details > summary { cursor: pointer; font-weight: 600; }
+  label { display: block; margin: 8px 0 2px; color: var(--figma-color-text-secondary); }
+  input {
+    width: 100%; padding: 5px 7px; font: inherit;
+    color: var(--figma-color-text); background: var(--figma-color-bg-secondary);
+    border: 1px solid var(--figma-color-border); border-radius: 4px;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color-border-selected); outline-offset: 1px; }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .row > input { flex: 1; }
+  button {
+    font: inherit; font-weight: 500; padding: 6px 10px; border-radius: 5px; cursor: pointer;
+    color: var(--figma-color-text); background: var(--figma-color-bg-secondary);
+    border: 1px solid var(--figma-color-border);
+  }
+  button.primary { color: var(--figma-color-text-onbrand); background: var(--figma-color-bg-brand); border-color: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  .result { margin-top: 8px; }
+  .result:empty { display: none; }
+  .status { margin-top: 8px; }
+  .status.error { color: var(--figma-color-text-danger); }
+  .status.ok { color: var(--figma-color-text-success); }
+  .file { margin-top: 8px; }
+  .file-name { font-weight: 600; word-break: break-all; }
+  .tag { font-weight: 400; color: var(--figma-color-text-secondary); }
+  ul { margin: 2px 0 0; padding-left: 16px; max-height: 160px; overflow: auto; }
+  li { word-break: break-word; }
+  code { font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  a { color: var(--figma-color-text-brand); }
+</style>
+</head>
+<body>
+
+<details id="settings">
+  <summary>Connexion GitHub</summary>
+  <section>
+    <label for="repo">Dépôt (propriétaire/nom)</label>
+    <input id="repo" value="Dispeloid/vynt-ui" spellcheck="false">
+    <label for="branch">Branche de référence</label>
+    <input id="branch" value="main" spellcheck="false">
+    <label for="token">Jeton GitHub (fine-grained, limité au dépôt : Contents et Pull requests en écriture)</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false">
+    <div class="row"><button id="save">Enregistrer</button></div>
+    <div id="settings-status" class="status"></div>
+  </section>
+</details>
+
+<section>
+  <h2>Figma → GitHub</h2>
+  <p>Exporte les variables de ce fichier vers <code>tokens/source/</code> et ouvre une pull request.</p>
+  <div class="row"><button id="compare" class="primary">Comparer avec le dépôt</button></div>
+  <div id="export-result" class="result"></div>
+  <div id="export-actions" hidden>
+    <label for="pr-title">Titre de la pull request</label>
+    <input id="pr-title" value="feat(tokens): synchronisation depuis Figma">
+    <div class="row"><button id="open-pr" class="primary">Ouvrir la pull request</button></div>
+  </div>
+  <div id="export-status" class="status"></div>
+</section>
+
+<section>
+  <h2>GitHub → Figma</h2>
+  <p>Met à jour les variables de ce fichier avec les tokens de la branche de référence. Rien n'est supprimé.</p>
+  <div class="row"><button id="load">Charger depuis le dépôt</button></div>
+  <div id="import-result" class="result"></div>
+  <div id="import-actions" class="row" hidden><button id="apply" class="primary">Appliquer à Figma</button></div>
+  <div id="import-status" class="status"></div>
+</section>
+
+<script id="lib">
+// Fonctions pures, testées par figma-plugin/test.mjs.
+
+var TOKENS_DIR = "tokens/source/";
+
+function flattenTokens(node, prefix, out) {
+  out = out || {};
+  prefix = prefix || "";
+  Object.keys(node).forEach(function (key) {
+    if (key.charAt(0) === "$") return;
+    var val = node[key];
+    if (val && typeof val === "object" && ("value" in val || "$value" in val)) {
+      var ext = val.$extensions || {};
+      out[prefix + key] = {
+        value: val.$value !== undefined ? val.$value : val.value,
+        type: val.$type !== undefined ? val.$type : val.type,
+        description: (val.$description !== undefined ? val.$description : val.description) || "",
+        scopes: ext["com.figma.scopes"] || null,
+      };
+    } else if (val && typeof val === "object") {
+      flattenTokens(val, prefix + key + ".", out);
+    }
+  });
+  return out;
+}
+
+function fmt(v) {
+  return typeof v === "string" ? v : JSON.stringify(v);
+}
+
+// Compare deux jeux de fichiers { chemin: texte } et décrit les changements token par token.
+function diffFiles(oldFiles, newFiles) {
+  var paths = Object.keys(oldFiles).concat(Object.keys(newFiles))
+    .filter(function (p, i, all) { return all.indexOf(p) === i; })
+    .sort();
+  var out = [];
+  paths.forEach(function (path) {
+    var before = oldFiles[path];
+    var after = newFiles[path];
+    if (before === after) return;
+    var entry = { path: path, status: before === undefined ? "nouveau" : after === undefined ? "supprimé" : "modifié", changes: [] };
+    if (/\$metadata\.json$/.test(path)) {
+      entry.changes.push("ordre ou liste des sets modifié");
+      out.push(entry);
+      return;
+    }
+    var a = before === undefined ? {} : flattenTokens(JSON.parse(before));
+    var b = after === undefined ? {} : flattenTokens(JSON.parse(after));
+    Object.keys(b).forEach(function (name) {
+      if (!(name in a)) { entry.changes.push("+ " + name + " : " + fmt(b[name].value)); return; }
+      var x = a[name], y = b[name];
+      if (fmt(x.value) !== fmt(y.value)) entry.changes.push(name + " : " + fmt(x.value) + " → " + fmt(y.value));
+      if (x.type !== y.type) entry.changes.push(name + " : type " + x.type + " → " + y.type);
+      if (x.description !== y.description) entry.changes.push(name + " : description modifiée");
+      if (JSON.stringify(x.scopes) !== JSON.stringify(y.scopes)) {
+        entry.changes.push(name + " : portée " + (x.scopes || ["ALL_SCOPES"]).join(", ") + " → " + (y.scopes || ["ALL_SCOPES"]).join(", "));
+      }
+    });
+    Object.keys(a).forEach(function (name) {
+      if (!(name in b)) entry.changes.push("− " + name);
+    });
+    if (!entry.changes.length) {
+      var sameOrder = Object.keys(a).join("\n") === Object.keys(b).join("\n");
+      entry.changes.push(sameOrder
+        ? "mise en forme modifiée, valeurs identiques"
+        : "ordre des variables modifié (ordre du panneau Variables de Figma), valeurs identiques");
+    }
+    out.push(entry);
+  });
+  return out;
+}
+
+function prBody(diff, fileName) {
+  var lines = ["Export des variables du fichier Figma « " + fileName + " » par le plugin VYNT Sync.", ""];
+  var count = 0;
+  diff.forEach(function (f) {
+    lines.push("### `" + f.path + "` (" + f.status + ")");
+    f.changes.forEach(function (c) {
+      if (count++ < 300) lines.push("- " + c);
+    });
+    lines.push("");
+  });
+  if (count > 300) lines.push("… et " + (count - 300) + " autres changements.");
+  lines.push("La CI vérifie le build, le lint et les contrastes.");
+  return lines.join("\n");
+}
+
+function decodeBase64Utf8(b64) {
+  var bin = atob(b64.replace(/\s/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function branchName(date) {
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return "figma-sync/" + date.getFullYear() + p(date.getMonth() + 1) + p(date.getDate()) +
+    "-" + p(date.getHours()) + p(date.getMinutes()) + p(date.getSeconds());
+}
+</script>
+
+<script>
+var settings = { repo: "Dispeloid/vynt-ui", branch: "main", token: "" };
+var fileName = "Figma";
+var pendingExport = null; // { base, files, diff }
+var pendingImport = null; // fichiers du dépôt
+
+function $(id) { return document.getElementById(id); }
+function send(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
+
+function setStatus(id, text, kind) {
+  var el = $(id);
+  el.textContent = text || "";
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function busy(on) {
+  ["compare", "open-pr", "load", "apply", "save"].forEach(function (id) { $(id).disabled = on; });
+}
+
+// ---------- GitHub ----------
+
+async function gh(path, method, body) {
+  if (!settings.token) throw new Error("Ajoute ton jeton GitHub dans « Connexion GitHub ».");
+  var res = await fetch("https://api.github.com/repos/" + settings.repo + path, {
+    method: method || "GET",
+    headers: {
+      Authorization: "Bearer " + settings.token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  var data = res.status === 204 ? null : await res.json().catch(function () { return null; });
+  if (!res.ok) {
+    var detail = data && data.message ? data.message : res.statusText;
+    if (res.status === 401) detail = "jeton refusé (expiré ou invalide)";
+    if (res.status === 403 || res.status === 404) detail += " : vérifie le nom du dépôt et les droits du jeton";
+    throw new Error("GitHub " + res.status + " : " + detail);
+  }
+  return data;
+}
+
+async function readRepoTokens() {
+  var ref = await gh("/git/ref/heads/" + encodeURIComponent(settings.branch));
+  var commitSha = ref.object.sha;
+  var commit = await gh("/git/commits/" + commitSha);
+  var tree = await gh("/git/trees/" + commit.tree.sha + "?recursive=1");
+  if (tree.truncated) throw new Error("Arborescence du dépôt trop grande pour être lue en une fois.");
+  var entries = tree.tree.filter(function (e) {
+    return e.type === "blob" && e.path.indexOf(TOKENS_DIR) === 0 && /\.json$/.test(e.path);
+  });
+  var files = {};
+  for (var i = 0; i < entries.length; i++) {
+    var blob = await gh("/git/blobs/" + entries[i].sha);
+    files[entries[i].path] = decodeBase64Utf8(blob.content);
+  }
+  return { commitSha: commitSha, treeSha: commit.tree.sha, files: files };
+}
+
+async function openPullRequest() {
+  var p = pendingExport;
+  var title = $("pr-title").value.trim() || "feat(tokens): synchronisation depuis Figma";
+  var entries = p.diff.map(function (f) {
+    return f.status === "supprimé"
+      ? { path: f.path, mode: "100644", type: "blob", sha: null }
+      : { path: f.path, mode: "100644", type: "blob", content: p.files[f.path] };
+  });
+  var tree = await gh("/git/trees", "POST", { base_tree: p.base.treeSha, tree: entries });
+  var commit = await gh("/git/commits", "POST", {
+    message: title + "\n\nExporté depuis Figma (« " + fileName + " ») par le plugin VYNT Sync.",
+    tree: tree.sha,
+    parents: [p.base.commitSha],
+  });
+  var branch = branchName(new Date());
+  await gh("/git/refs", "POST", { ref: "refs/heads/" + branch, sha: commit.sha });
+  return gh("/pulls", "POST", { title: title, head: branch, base: settings.branch, body: prBody(p.diff, fileName) });
+}
+
+// ---------- Rendu ----------
+
+function renderList(container, items, emptyText) {
+  if (!items.length) {
+    var p = document.createElement("p");
+    p.textContent = emptyText;
+    container.appendChild(p);
+    return;
+  }
+  var ul = document.createElement("ul");
+  items.forEach(function (text) {
+    var li = document.createElement("li");
+    li.textContent = text;
+    ul.appendChild(li);
+  });
+  container.appendChild(ul);
+}
+
+function renderGroup(container, title, items) {
+  if (!items.length) return;
+  var div = document.createElement("div");
+  div.className = "file";
+  var head = document.createElement("div");
+  head.className = "file-name";
+  head.textContent = title;
+  div.appendChild(head);
+  renderList(div, items, "");
+  container.appendChild(div);
+}
+
+function renderExport(diff, problems) {
+  var box = $("export-result");
+  box.textContent = "";
+  renderGroup(box, "Problèmes", problems);
+  if (!diff.length) {
+    var p = document.createElement("p");
+    p.textContent = "Aucun changement : le dépôt est déjà à jour.";
+    box.appendChild(p);
+    return;
+  }
+  diff.forEach(function (f) {
+    var div = document.createElement("div");
+    div.className = "file";
+    var head = document.createElement("div");
+    head.className = "file-name";
+    head.textContent = f.path.slice(TOKENS_DIR.length) + " ";
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "(" + f.status + ")";
+    head.appendChild(tag);
+    div.appendChild(head);
+    renderList(div, f.changes, "");
+    box.appendChild(div);
+  });
+}
+
+function renderImport(r) {
+  var box = $("import-result");
+  box.textContent = "";
+  renderGroup(box, "Erreurs (ignorées)", r.errors);
+  renderGroup(box, "Collections à créer", r.collectionsCreated);
+  renderGroup(box, "Modes à créer", r.modesCreated);
+  renderGroup(box, "Variables à créer (" + r.created.length + ")", r.created);
+  renderGroup(box, "Variables à modifier (" + r.updated.length + ")", r.updated.map(function (u) {
+    return u.name + " : " + u.changes.join(" ; ");
+  }));
+  renderGroup(box, "Dans Figma mais absentes du dépôt (conservées)", r.extra);
+  var p = document.createElement("p");
+  p.textContent = r.unchanged + " variable(s) déjà à jour.";
+  box.appendChild(p);
+}
+
+// ---------- Actions ----------
+
+$("save").onclick = function () {
+  settings = { repo: $("repo").value.trim(), branch: $("branch").value.trim() || "main", token: $("token").value.trim() };
+  send({ type: "save-settings", settings: settings });
+};
+
+$("compare").onclick = function () {
+  pendingExport = null;
+  $("export-actions").hidden = true;
+  $("export-result").textContent = "";
+  setStatus("export-status", "Lecture des variables…");
+  busy(true);
+  send({ type: "export" });
+};
+
+$("open-pr").onclick = async function () {
+  busy(true);
+  setStatus("export-status", "Ouverture de la pull request…");
+  try {
+    var pr = await openPullRequest();
+    $("export-actions").hidden = true;
+    pendingExport = null;
+    var el = $("export-status");
+    el.className = "status ok";
+    el.textContent = "Pull request ouverte : ";
+    var a = document.createElement("a");
+    a.href = pr.html_url;
+    a.textContent = "#" + pr.number;
+    a.onclick = function (e) { e.preventDefault(); send({ type: "open-url", url: pr.html_url }); };
+    el.appendChild(a);
+  } catch (e) {
+    setStatus("export-status", e.message, "error");
+  }
+  busy(false);
+};
+
+$("load").onclick = async function () {
+  pendingImport = null;
+  $("import-actions").hidden = true;
+  $("import-result").textContent = "";
+  busy(true);
+  setStatus("import-status", "Lecture du dépôt…");
+  try {
+    var repo = await readRepoTokens();
+    if (!Object.keys(repo.files).length) throw new Error("Aucun fichier dans " + TOKENS_DIR + " sur " + settings.branch + ".");
+    pendingImport = repo.files;
+    send({ type: "plan-import", files: repo.files });
+  } catch (e) {
+    setStatus("import-status", e.message, "error");
+    busy(false);
+  }
+};
+
+$("apply").onclick = function () {
+  if (!pendingImport) return;
+  busy(true);
+  setStatus("import-status", "Mise à jour des variables…");
+  send({ type: "apply-import", files: pendingImport });
+};
+
+onmessage = async function (event) {
+  var msg = event.data.pluginMessage;
+  if (!msg) return;
+
+  if (msg.type === "settings") {
+    fileName = msg.fileName || fileName;
+    if (msg.settings) settings = msg.settings;
+    $("repo").value = settings.repo;
+    $("branch").value = settings.branch;
+    $("token").value = settings.token;
+    $("settings").open = !settings.token;
+  } else if (msg.type === "settings-saved") {
+    setStatus("settings-status", "Enregistré dans ce Figma, sur cet ordinateur.", "ok");
+    $("settings").open = false;
+  } else if (msg.type === "exported") {
+    setStatus("export-status", "Comparaison avec " + settings.repo + "@" + settings.branch + "…");
+    try {
+      var base = await readRepoTokens();
+      var diff = diffFiles(base.files, msg.files);
+      renderExport(diff, msg.problems);
+      if (diff.length) {
+        pendingExport = { base: base, files: msg.files, diff: diff };
+        $("export-actions").hidden = false;
+      }
+      setStatus("export-status", "");
+    } catch (e) {
+      setStatus("export-status", e.message, "error");
+    }
+    busy(false);
+  } else if (msg.type === "import-planned") {
+    renderImport(msg.report);
+    var r = msg.report;
+    var todo = r.created.length + r.updated.length + r.collectionsCreated.length + r.modesCreated.length;
+    $("import-actions").hidden = todo === 0;
+    setStatus("import-status", todo ? "" : "Figma est déjà à jour.", todo ? "" : "ok");
+    busy(false);
+  } else if (msg.type === "import-applied") {
+    var done = msg.report;
+    pendingImport = null;
+    $("import-actions").hidden = true;
+    setStatus("import-status", done.created.length + " créée(s), " + done.updated.length + " modifiée(s).", "ok");
+    busy(false);
+  } else if (msg.type === "error") {
+    ["export-status", "import-status"].forEach(function (id) {
+      if ($(id).textContent && $(id).className.indexOf("error") < 0) setStatus(id, msg.message, "error");
+    });
+    if (!$("export-status").textContent && !$("import-status").textContent) setStatus("import-status", msg.message, "error");
+    busy(false);
+  }
+};
+
+send({ type: "load-settings" });
+</script>
+</body>
+</html>
