@@ -53,7 +53,7 @@
       },
       "value": "{Neutral.neutral-300}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-400. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-300. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "text_disabled": {
       "value": "{Neutral.neutral-600}",
@@ -85,7 +85,7 @@
       },
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : red-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "border_subtle": {
       "value": "{Neutral.neutral-800}",
@@ -176,7 +176,7 @@
     "link_hover": {
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : accent. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Couleur du lien au survol, en remplacement de link_default."
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Couleur du lien au survol, en remplacement de link_default."
     }
   },
   "Status": {
@@ -256,7 +256,7 @@
     "shadow_print_color": {
       "value": "{Background.bg_tertiary}",
       "type": "color",
-      "description": "À VALIDER — Alias conservatoire vers Background/bg_primary (neutral-950). Non appliqué. Choisir entre les aperçus A : Background/bg_tertiary et B : Accent/accent_subtle."
+      "description": "Alias sémantique vers Background/bg_tertiary (aperçu A retenu). Aucune valeur en dur."
     }
   }
 }
