@@ -52,7 +52,7 @@ L'ordre des collections et des modes est écrit dans `$metadata.json`. Le format
 
 - Un alias doit viser une variable **locale** au fichier (pas une bibliothèque externe).
 - Les noms de variables doivent être uniques d'une collection à l'autre, car un alias ne contient pas le nom de la collection.
-- Icônes : composant ou ensemble de variantes nommé `icon_<famille>_<nom>`. La taille est lue dans la propriété de variante qui vaut 16, 20 ou 24, sinon dans la largeur du composant.
+- Icônes : composant ou ensemble de variantes dont le nom commence par `icon_`. Nom de fichier : minuscules, sans accent, espaces en `_` ; deux icônes qui donnent le même fichier sont signalées. La taille est lue dans la propriété de variante qui vaut 16, 20 ou 24, sinon dans la largeur du composant.
 - L'import ne supprime jamais de variable : celles qui manquent dans le dépôt sont listées pour que tu décides.
 
 ## Tests

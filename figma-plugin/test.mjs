@@ -262,6 +262,34 @@ await test("icônes : les écarts aux règles sont signalés", () => {
   assert.doesNotMatch(svg, /#F2F2F2/);
 });
 
+await test("icônes : nom Figma converti en nom de fichier", () => {
+  const cases = {
+    "icon_Pièce jointe": "icon_piece_jointe",
+    "icon_Défilement_hero": "icon_defilement_hero",
+    "icon_Plein écran": "icon_plein_ecran",
+    "icon_Étoile": "icon_etoile",
+    "icon_Branche_Git": "icon_branche_git",
+    "icon_WiFi": "icon_wifi",
+    "icon_accueil": "icon_accueil",
+    "icon_Icon / Défilement hero": "icon_icon_defilement_hero",
+  };
+  for (const [figmaName, file] of Object.entries(cases)) assert.equal(raw.iconFileName(figmaName), file, figmaName);
+});
+
+await test("icônes : deux noms qui donnent le même fichier sont signalés", async () => {
+  const set = (name) => {
+    const s = { type: "COMPONENT_SET", name, children: [] };
+    s.children = [16, 20, 24].map((size) => ({ type: "COMPONENT", width: size, parent: s, variantProperties: { Taille: String(size) }, exportAsync: async () => figmaSvg(size, PATH) }));
+    return s;
+  };
+  figma._components.push(set("icon_Télécharger"), set("icon_telecharger"));
+  const { files, problems, count } = await context.exportIcons();
+  assert.equal(count, 1);
+  assert.ok(files["icons/24/icon_telecharger.svg"]);
+  assert.deepEqual(problems, ["icon_telecharger : nom de fichier icon_telecharger.svg déjà pris par icon_Télécharger, ignorée"]);
+  figma._components.length = 0;
+});
+
 await test("icônes : sans icon_*, les noms proches sont listés", async () => {
   figma._components.push({ type: "COMPONENT_SET", name: "Icône/Navigation/Suivant", children: [] }, { type: "COMPONENT", name: "Bouton", parent: { type: "FRAME" } });
   const { count, problems } = await context.exportIcons();
