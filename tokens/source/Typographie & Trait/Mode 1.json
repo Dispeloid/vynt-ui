@@ -35,6 +35,175 @@
     "font_size_label": {
       "value": 12,
       "type": "number"
+    },
+    "font_family_heading": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_FAMILY"
+        ]
+      },
+      "value": "Fraunces",
+      "type": "text",
+      "description": "Titres h1 à h3."
+    },
+    "font_family_body": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_FAMILY"
+        ]
+      },
+      "value": "IBM Plex Sans",
+      "type": "text",
+      "description": "Texte courant et titre h4."
+    },
+    "font_family_code": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_FAMILY"
+        ]
+      },
+      "value": "IBM Plex Mono",
+      "type": "text",
+      "description": "Code et métadonnées techniques."
+    },
+    "font_family_hud": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_FAMILY"
+        ]
+      },
+      "value": "Orbitron",
+      "type": "text",
+      "description": "Affichage HUD ponctuel uniquement."
+    },
+    "font_weight_regular": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_WEIGHT"
+        ]
+      },
+      "value": 400,
+      "type": "number"
+    },
+    "font_weight_semibold": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_WEIGHT"
+        ]
+      },
+      "value": 600,
+      "type": "number"
+    },
+    "line_height_h1": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.08,
+      "type": "number",
+      "description": "Ratio sans unité : 108 % dans Figma."
+    },
+    "line_height_h2": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.12,
+      "type": "number"
+    },
+    "line_height_h3": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.15,
+      "type": "number"
+    },
+    "line_height_h4": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.2,
+      "type": "number"
+    },
+    "line_height_body_large": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.5,
+      "type": "number"
+    },
+    "line_height_body": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.55,
+      "type": "number"
+    },
+    "line_height_body_small": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.5,
+      "type": "number"
+    },
+    "line_height_code": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.45,
+      "type": "number"
+    },
+    "line_height_code_small": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.4,
+      "type": "number"
+    },
+    "line_height_hud": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LINE_HEIGHT"
+        ]
+      },
+      "value": 1.2,
+      "type": "number"
+    },
+    "letter_spacing_h1": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LETTER_SPACING"
+        ]
+      },
+      "value": -0.01,
+      "type": "number",
+      "description": "En em : -1 % dans Figma."
+    },
+    "letter_spacing_hud": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "LETTER_SPACING"
+        ]
+      },
+      "value": 0.08,
+      "type": "number",
+      "description": "En em : 8 % dans Figma."
     }
   },
   "Trait": {
