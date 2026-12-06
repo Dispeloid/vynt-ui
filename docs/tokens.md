@@ -19,6 +19,25 @@
 - `--spacing-0` à `--spacing-800`
 - `--border-radius-0` à `--border-radius-500`
 
+## Typographie
+
+| Style | Police | Taille | Graisse | Interligne | Lettres |
+|---|---|---|---|---|---|
+| h1 | `font-family-heading` | `font-size-h1` | `font-weight-semibold` | `line-height-h1` | `letter-spacing-h1` |
+| h2 | `font-family-heading` | `font-size-h2` | `font-weight-regular` | `line-height-h2` | |
+| h3 | `font-family-heading` | `font-size-h3` | `font-weight-regular` | `line-height-h3` | |
+| h4 | `font-family-body` | `font-size-h4` | `font-weight-semibold` | `line-height-h4` | |
+| body large | `font-family-body` | `font-size-body-large` | `font-weight-regular` | `line-height-body-large` | |
+| body | `font-family-body` | `font-size-body` | `font-weight-regular` | `line-height-body` | |
+| body small | `font-family-body` | `font-size-body-small` | `font-weight-regular` | `line-height-body-small` | |
+| code | `font-family-code` | `font-size-body-small` | `font-weight-regular` | `line-height-code` | |
+| code small | `font-family-code` | `font-size-label` | `font-weight-regular` | `line-height-code-small` | |
+| HUD | `font-family-hud` | `font-size-body-small` | `font-weight-semibold` | `line-height-hud` | `letter-spacing-hud` |
+
+- Interlignes et graisses sans unité, espacement des lettres en `em`.
+- Chaque police est suivie d'une police de secours générique (`serif`, `sans-serif` ou `monospace`).
+- Les fichiers de police ne sont pas fournis : le projet qui consomme les tokens les héberge.
+
 ## Règles
 
 1. Un composant utilise une sémantique, jamais une primitive.

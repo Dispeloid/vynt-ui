@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Transforme les tokens exportés depuis Figma (Tokens Studio) en variables CSS.
+// Transforme les tokens de tokens/source/ (synchronisés avec Figma par le plugin VYNT Sync) en variables CSS.
 // Sans dépendances. Usage : node scripts/build-tokens.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -30,11 +30,23 @@ function flatten(node, prefix = "", out = {}) {
   return out;
 }
 
-// Valeur brute : hex, nombre ou alias "{Groupe.nom}"
-function normalize(v) {
+// Unité d'un nombre, d'après le nom du token. Par défaut : px (espacements, rayons, tailles, traits).
+const UNITLESS = /^(line_height|font_weight|opacity)_/; // ratios et graisses : sans unité
+const EM = /^letter_spacing_/; // espacement des lettres : en em (-1 % dans Figma = -0.01em)
+
+// Police de secours ajoutée après chaque famille, le temps que la police se charge
+const FONT_FALLBACK = { font_family_heading: "serif", font_family_code: "monospace" };
+
+// Valeur brute : hex, nombre, texte ou alias "{Groupe.nom}"
+function normalize(v, key) {
   if (v && typeof v === "object" && "hex" in v) return v.hex.toUpperCase();
-  if (typeof v === "number") return `${v}px`;
+  if (typeof v === "number") {
+    if (UNITLESS.test(key)) return String(v);
+    if (EM.test(key)) return `${v}em`;
+    return `${v}px`;
+  }
   if (typeof v === "string" && v.startsWith("#")) return v.toUpperCase();
+  if (key.startsWith("font_family_")) return `"${v}", ${FONT_FALLBACK[key] || "sans-serif"}`;
   return String(v);
 }
 
@@ -57,7 +69,7 @@ for (const [path, raw] of Object.entries(all)) {
   if (typeof raw === "string" && raw.startsWith("{")) {
     lines.push(`  --${name}: var(--${cssName(raw.slice(1, -1))});`); // alias
   } else {
-    lines.push(`  --${name}: ${normalize(raw)};`);
+    lines.push(`  --${name}: ${normalize(raw, path.split(".").pop())};`);
   }
 }
 
