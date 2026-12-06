@@ -262,6 +262,17 @@ await test("icônes : les écarts aux règles sont signalés", () => {
   assert.doesNotMatch(svg, /#F2F2F2/);
 });
 
+await test("icônes : le blanc d'un masque reste blanc (trait intérieur)", () => {
+  // Export réel de Figma pour icon_Enregistrer : trait intérieur rendu par un masque
+  const body = '<path d="M8 3H16L21 8V16L16 21H8L3 16V8L8 3Z" stroke="#F2F2F2" stroke-width="1.5"/>\n' +
+    '<mask id="path-2-inside-1_199_12896" fill="white">\n<path d="M14 8H10L8 10V14L10 16H14L16 14V10L14 8Z"/>\n</mask>\n' +
+    '<path d="M10 8H14L16 10V14L14 16H10L8 14V10L10 8Z" stroke="#F2F2F2" stroke-width="3" mask="url(#path-2-inside-1_199_12896)"/>';
+  const { svg, problems } = context.normalizeSvg(figmaSvg(24, body, false), "icon_enregistrer", 24);
+  assert.match(svg, /<mask id="icon_enregistrer-path-2-inside-1_199_12896" fill="white">/);
+  assert.match(svg, /stroke="currentColor" stroke-width="3" mask="url\(#icon_enregistrer-path-2-inside-1_199_12896\)"/);
+  assert.equal(problems.length, 1, "le trait de 3 px reste signalé");
+});
+
 await test("icônes : nom Figma converti en nom de fichier", () => {
   const cases = {
     "icon_Pièce jointe": "icon_piece_jointe",

@@ -408,9 +408,14 @@ function normalizeSvg(svg, name, size) {
   if (/<(linearGradient|radialGradient)\b/.test(s)) problems.push(name + " (" + size + ") : dégradé interdit sur une icône");
   if (/<(filter|image)\b/.test(s)) problems.push(name + " (" + size + ") : effet ou image interdit sur une icône");
 
-  // Couleurs : la couleur vient du CSS (color), jamais du fichier
+  // Couleurs : la couleur vient du CSS (color), jamais du fichier.
+  // Sauf dans un masque ou une découpe : leur blanc dit « visible » et doit rester blanc.
+  var keep = [];
+  s.replace(/<(mask|clipPath)\b[\s\S]*?<\/\1>/g, function (all, tag, i) { keep.push([i, i + all.length]); return all; });
   s = s.replace(/\b(fill|stroke)="(?!none")[^"]*"/g, function (all, attr, i) {
-    return i < s.indexOf(">") ? all : attr + '="currentColor"';
+    if (i < s.indexOf(">")) return all;
+    for (var k = 0; k < keep.length; k++) if (i >= keep[k][0] && i < keep[k][1]) return all;
+    return attr + '="currentColor"';
   });
   s = s.replace(/(<svg\b[^>]*?)\s(fill|stroke)="(?!none")[^"]*"/, "$1");
 
