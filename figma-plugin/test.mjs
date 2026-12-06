@@ -262,6 +262,17 @@ await test("icônes : les écarts aux règles sont signalés", () => {
   assert.doesNotMatch(svg, /#F2F2F2/);
 });
 
+await test("icônes : sans icon_*, les noms proches sont listés", async () => {
+  figma._components.push({ type: "COMPONENT_SET", name: "Icône/Navigation/Suivant", children: [] }, { type: "COMPONENT", name: "Bouton", parent: { type: "FRAME" } });
+  const { count, problems } = await context.exportIcons();
+  assert.equal(count, 0);
+  assert.deepEqual(problems, [
+    "2 composant(s) dans le fichier, dont 1 ensemble(s) de variantes. Aucun ne commence par « icon_ ».",
+    "Noms qui contiennent « icon » ou « icône » (1) : Icône/Navigation/Suivant",
+  ]);
+  figma._components.length = 0;
+});
+
 await test("icônes : export des composants icon_* par taille", async () => {
   const variant = (size, svg) => ({
     type: "COMPONENT", width: size, variantProperties: { Taille: String(size) },

@@ -471,6 +471,22 @@ async function exportIcons() {
     });
   }
 
+  // Aucune icône reconnue : montrer les noms qui y ressemblent, pour corriger le nommage
+  if (!count) {
+    var names = [];
+    nodes.forEach(function (n) {
+      if (n.type === "COMPONENT" && n.parent && n.parent.type === "COMPONENT_SET") return;
+      if (/ic[oô]ne?/i.test(n.name) && names.indexOf(n.name) < 0) names.push(n.name);
+    });
+    var setsCount = nodes.filter(function (n) { return n.type === "COMPONENT_SET"; }).length;
+    problems.push(nodes.length + " composant(s) dans le fichier, dont " + setsCount + " ensemble(s) de variantes. Aucun ne commence par « icon_ ».");
+    if (names.length) {
+      problems.push("Noms qui contiennent « icon » ou « icône » (" + names.length + ") : " + names.slice(0, 15).join(" · ") + (names.length > 15 ? " …" : ""));
+    } else {
+      problems.push("Aucun nom ne contient « icon » ou « icône » : les icônes sont peut-être dans un autre fichier (bibliothèque).");
+    }
+  }
+
   return { files: files, problems: problems, count: count };
 }
 
