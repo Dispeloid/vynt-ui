@@ -47,11 +47,13 @@ Puis, dans le `package.json` du projet :
 ```json
 "scripts": {
   "tokens": "vynt-tokens",
+  "icons": "vynt-icons",
   "lint:tokens": "vynt-lint src"
 }
 ```
 
 - `vynt-tokens` génère `node_modules/vynt-ui/tokens/dist/tokens.css`, à importer avec `@import "vynt-ui/tokens/dist/tokens.css";`. À lancer après chaque installation, par exemple dans `predev` et `prebuild`.
+- `vynt-icons` génère les sprites d'icônes `node_modules/vynt-ui/icons/dist/sprite-<taille>.svg` (voir [docs/icons.md](docs/icons.md)).
 - `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
 
 Sans installation, `tokens.css` est aussi joint à chaque release :

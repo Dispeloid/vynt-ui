@@ -76,6 +76,19 @@
 </section>
 
 <section>
+  <h2>Icônes : Figma → GitHub</h2>
+  <p>Exporte les composants <code>icon_*</code> en SVG dans <code>icons/16</code>, <code>icons/20</code> et <code>icons/24</code>, couleurs en <code>currentColor</code>, et ouvre une pull request.</p>
+  <div class="row"><button id="compare-icons" class="primary">Comparer les icônes</button></div>
+  <div id="icons-result" class="result"></div>
+  <div id="icons-actions" hidden>
+    <label for="icons-pr-title">Titre de la pull request</label>
+    <input id="icons-pr-title" value="feat(icons): synchronisation depuis Figma">
+    <div class="row"><button id="open-icons-pr" class="primary">Ouvrir la pull request</button></div>
+  </div>
+  <div id="icons-status" class="status"></div>
+</section>
+
+<section>
   <h2>GitHub → Figma</h2>
   <p>Met à jour les variables de ce fichier avec les tokens de la branche de référence. Rien n'est supprimé.</p>
   <div class="row"><button id="load">Charger depuis le dépôt</button></div>
@@ -203,9 +216,43 @@ function decodeBase64Utf8(b64) {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
-function branchName(date) {
+var ICON_FILE = /^icons\/(16|20|24)\/[^\/]+\.svg$/;
+
+// Compare les SVG du dépôt à ceux exportés de Figma, fichier par fichier.
+function diffIconFiles(oldFiles, newFiles) {
+  var paths = Object.keys(oldFiles).concat(Object.keys(newFiles))
+    .filter(function (p, i, all) { return all.indexOf(p) === i; })
+    .sort();
+  var out = [];
+  paths.forEach(function (path) {
+    var before = oldFiles[path];
+    var after = newFiles[path];
+    if (before === after) return;
+    out.push({ path: path, status: before === undefined ? "nouveau" : after === undefined ? "supprimé" : "modifié", changes: [] });
+  });
+  return out;
+}
+
+function iconPrBody(diff, fileName, problems) {
+  var lines = ["Export des icônes du fichier Figma « " + fileName + " » par le plugin VYNT Sync.", ""];
+  [["nouveau", "Nouvelles"], ["modifié", "Modifiées"], ["supprimé", "Supprimées (absentes de Figma)"]].forEach(function (g) {
+    var files = diff.filter(function (f) { return f.status === g[0]; });
+    if (!files.length) return;
+    lines.push("### " + g[1] + " (" + files.length + ")");
+    files.forEach(function (f) { lines.push("- `" + f.path + "`"); });
+    lines.push("");
+  });
+  if (problems && problems.length) {
+    lines.push("### À vérifier dans Figma");
+    problems.forEach(function (p) { lines.push("- " + p); });
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+function branchName(date, prefix) {
   function p(n) { return (n < 10 ? "0" : "") + n; }
-  return "figma-sync/" + date.getFullYear() + p(date.getMonth() + 1) + p(date.getDate()) +
+  return (prefix || "figma-sync") + "/" + date.getFullYear() + p(date.getMonth() + 1) + p(date.getDate()) +
     "-" + p(date.getHours()) + p(date.getMinutes()) + p(date.getSeconds());
 }
 </script>
@@ -215,6 +262,7 @@ var settings = { repo: "Dispeloid/vynt-ui", branch: "main", token: "" };
 var fileName = "Figma";
 var pendingExport = null; // { base, files, diff }
 var pendingImport = null; // fichiers du dépôt
+var pendingIcons = null; // { base, files, diff, problems }
 
 function $(id) { return document.getElementById(id); }
 function send(msg) { parent.postMessage({ pluginMessage: msg }, "*"); }
@@ -226,7 +274,7 @@ function setStatus(id, text, kind) {
 }
 
 function busy(on) {
-  ["compare", "open-pr", "load", "apply", "save"].forEach(function (id) { $(id).disabled = on; });
+  ["compare", "open-pr", "compare-icons", "open-icons-pr", "load", "apply", "save"].forEach(function (id) { $(id).disabled = on; });
 }
 
 // ---------- GitHub ----------
@@ -253,26 +301,42 @@ async function gh(path, method, body) {
   return data;
 }
 
-async function readRepoTokens() {
+async function mapLimit(items, limit, fn) {
+  var next = 0;
+  async function worker() {
+    while (next < items.length) await fn(items[next++]);
+  }
+  var workers = [];
+  for (var w = 0; w < Math.min(limit, items.length); w++) workers.push(worker());
+  await Promise.all(workers);
+}
+
+// Lit les fichiers de la branche de référence dont le chemin passe le filtre.
+async function readRepoFiles(keep) {
   var ref = await gh("/git/ref/heads/" + encodeURIComponent(settings.branch));
   var commitSha = ref.object.sha;
   var commit = await gh("/git/commits/" + commitSha);
   var tree = await gh("/git/trees/" + commit.tree.sha + "?recursive=1");
   if (tree.truncated) throw new Error("Arborescence du dépôt trop grande pour être lue en une fois.");
-  var entries = tree.tree.filter(function (e) {
-    return e.type === "blob" && e.path.indexOf(TOKENS_DIR) === 0 && /\.json$/.test(e.path);
-  });
+  var entries = tree.tree.filter(function (e) { return e.type === "blob" && keep(e.path); });
   var files = {};
-  for (var i = 0; i < entries.length; i++) {
-    var blob = await gh("/git/blobs/" + entries[i].sha);
-    files[entries[i].path] = decodeBase64Utf8(blob.content);
-  }
+  await mapLimit(entries, 8, async function (e) {
+    var blob = await gh("/git/blobs/" + e.sha);
+    files[e.path] = decodeBase64Utf8(blob.content);
+  });
   return { commitSha: commitSha, treeSha: commit.tree.sha, files: files };
 }
 
-async function openPullRequest() {
-  var p = pendingExport;
-  var title = $("pr-title").value.trim() || "feat(tokens): synchronisation depuis Figma";
+function readRepoTokens() {
+  return readRepoFiles(function (path) { return path.indexOf(TOKENS_DIR) === 0 && /\.json$/.test(path); });
+}
+
+function readRepoIcons() {
+  return readRepoFiles(function (path) { return ICON_FILE.test(path); });
+}
+
+// p : { base, files, diff }. Crée une branche avec les changements et ouvre la pull request.
+async function openPullRequest(p, title, body, prefix) {
   var entries = p.diff.map(function (f) {
     return f.status === "supprimé"
       ? { path: f.path, mode: "100644", type: "blob", sha: null }
@@ -284,9 +348,9 @@ async function openPullRequest() {
     tree: tree.sha,
     parents: [p.base.commitSha],
   });
-  var branch = branchName(new Date());
+  var branch = branchName(new Date(), prefix);
   await gh("/git/refs", "POST", { ref: "refs/heads/" + branch, sha: commit.sha });
-  return gh("/pulls", "POST", { title: title, head: branch, base: settings.branch, body: prBody(p.diff, fileName) });
+  return gh("/pulls", "POST", { title: title, head: branch, base: settings.branch, body: body });
 }
 
 // ---------- Rendu ----------
@@ -345,6 +409,35 @@ function renderExport(diff, problems) {
   });
 }
 
+function renderIcons(diff, problems, count) {
+  var box = $("icons-result");
+  box.textContent = "";
+  var p = document.createElement("p");
+  p.textContent = count + " icône(s) trouvée(s) dans Figma.";
+  box.appendChild(p);
+  renderGroup(box, "À vérifier dans Figma (" + problems.length + ")", problems);
+  [["nouveau", "Nouvelles"], ["modifié", "Modifiées"], ["supprimé", "Supprimées (absentes de Figma)"]].forEach(function (g) {
+    var files = diff.filter(function (f) { return f.status === g[0]; }).map(function (f) { return f.path; });
+    renderGroup(box, g[1] + " (" + files.length + ")", files);
+  });
+  if (!diff.length) {
+    var none = document.createElement("p");
+    none.textContent = "Aucun changement : les icônes du dépôt sont à jour.";
+    box.appendChild(none);
+  }
+}
+
+function prLink(statusId, pr) {
+  var el = $(statusId);
+  el.className = "status ok";
+  el.textContent = "Pull request ouverte : ";
+  var a = document.createElement("a");
+  a.href = pr.html_url;
+  a.textContent = "#" + pr.number;
+  a.onclick = function (e) { e.preventDefault(); send({ type: "open-url", url: pr.html_url }); };
+  el.appendChild(a);
+}
+
 function renderImport(r) {
   var box = $("import-result");
   box.textContent = "";
@@ -381,19 +474,38 @@ $("open-pr").onclick = async function () {
   busy(true);
   setStatus("export-status", "Ouverture de la pull request…");
   try {
-    var pr = await openPullRequest();
+    var title = $("pr-title").value.trim() || "feat(tokens): synchronisation depuis Figma";
+    var pr = await openPullRequest(pendingExport, title, prBody(pendingExport.diff, fileName), "figma-sync");
     $("export-actions").hidden = true;
     pendingExport = null;
-    var el = $("export-status");
-    el.className = "status ok";
-    el.textContent = "Pull request ouverte : ";
-    var a = document.createElement("a");
-    a.href = pr.html_url;
-    a.textContent = "#" + pr.number;
-    a.onclick = function (e) { e.preventDefault(); send({ type: "open-url", url: pr.html_url }); };
-    el.appendChild(a);
+    prLink("export-status", pr);
   } catch (e) {
     setStatus("export-status", e.message, "error");
+  }
+  busy(false);
+};
+
+$("compare-icons").onclick = function () {
+  pendingIcons = null;
+  $("icons-actions").hidden = true;
+  $("icons-result").textContent = "";
+  setStatus("icons-status", "Export des icônes…");
+  busy(true);
+  send({ type: "export-icons" });
+};
+
+$("open-icons-pr").onclick = async function () {
+  busy(true);
+  setStatus("icons-status", "Ouverture de la pull request…");
+  try {
+    var p = pendingIcons;
+    var title = $("icons-pr-title").value.trim() || "feat(icons): synchronisation depuis Figma";
+    var pr = await openPullRequest(p, title, iconPrBody(p.diff, fileName, p.problems), "figma-icons");
+    $("icons-actions").hidden = true;
+    pendingIcons = null;
+    prLink("icons-status", pr);
+  } catch (e) {
+    setStatus("icons-status", e.message, "error");
   }
   busy(false);
 };
@@ -451,6 +563,22 @@ onmessage = async function (event) {
       setStatus("export-status", e.message, "error");
     }
     busy(false);
+  } else if (msg.type === "icons-exported") {
+    setStatus("icons-status", "Comparaison avec " + settings.repo + "@" + settings.branch + "…");
+    try {
+      if (!msg.count) throw new Error("Aucun composant icon_* trouvé dans ce fichier.");
+      var iconsBase = await readRepoIcons();
+      var iconsDiff = diffIconFiles(iconsBase.files, msg.files);
+      renderIcons(iconsDiff, msg.problems, msg.count);
+      if (iconsDiff.length) {
+        pendingIcons = { base: iconsBase, files: msg.files, diff: iconsDiff, problems: msg.problems };
+        $("icons-actions").hidden = false;
+      }
+      setStatus("icons-status", "");
+    } catch (e) {
+      setStatus("icons-status", e.message, "error");
+    }
+    busy(false);
   } else if (msg.type === "import-planned") {
     renderImport(msg.report);
     var r = msg.report;
@@ -465,7 +593,7 @@ onmessage = async function (event) {
     setStatus("import-status", done.created.length + " créée(s), " + done.updated.length + " modifiée(s).", "ok");
     busy(false);
   } else if (msg.type === "error") {
-    ["export-status", "import-status"].forEach(function (id) {
+    ["export-status", "icons-status", "import-status"].forEach(function (id) {
       if ($(id).textContent && $(id).className.indexOf("error") < 0) setStatus(id, msg.message, "error");
     });
     if (!$("export-status").textContent && !$("import-status").textContent) setStatus("import-status", msg.message, "error");

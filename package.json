@@ -6,25 +6,28 @@
   "type": "module",
   "bin": {
     "vynt-lint": "lint/lint-tokens.mjs",
-    "vynt-tokens": "scripts/build-tokens.mjs"
+    "vynt-tokens": "scripts/build-tokens.mjs",
+    "vynt-icons": "scripts/build-icons.mjs"
   },
   "files": [
     "tokens/",
     "lint/lint-tokens.mjs",
     "scripts/build-tokens.mjs",
+    "scripts/build-icons.mjs",
     "docs/",
     "icons/"
   ],
   "scripts": {
-    "build": "node scripts/build-tokens.mjs",
+    "build": "node scripts/build-tokens.mjs && node scripts/build-icons.mjs",
     "lint": "node lint/lint-tokens.mjs",
     "lint:fixture": "node scripts/expect-fail.mjs lint/fixtures/invalid.css",
     "lint:derive": "node scripts/expect-fail.mjs lint/fixtures/derive",
     "contrast": "node scripts/check-contrast.mjs",
     "contrast:strict": "node scripts/check-contrast.mjs --strict",
-    "test": "npm run build && npm run test:build && npm run lint && npm run lint:fixture && npm run lint:derive && npm run test:lint && npm run contrast && npm run test:figma-plugin",
+    "test": "npm run build && npm run test:build && npm run test:icons && npm run lint && npm run lint:fixture && npm run lint:derive && npm run test:lint && npm run contrast && npm run test:figma-plugin",
     "test:figma-plugin": "node figma-plugin/test.mjs",
     "test:lint": "node scripts/test-lint.mjs",
-    "test:build": "node scripts/test-build.mjs"
+    "test:build": "node scripts/test-build.mjs",
+    "test:icons": "node scripts/test-icons.mjs"
   }
 }

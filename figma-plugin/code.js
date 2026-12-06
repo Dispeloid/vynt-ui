@@ -1,6 +1,7 @@
-// VYNT Sync : partie du plugin qui a accès aux variables Figma.
+// VYNT Sync : partie du plugin qui a accès au fichier Figma.
 // Convertit les variables locales au format de tokens/source/ (format Tokens Studio)
-// et applique ces fichiers aux variables. L'accès à GitHub se fait dans ui.html.
+// et applique ces fichiers aux variables. Exporte aussi les composants icon_* en SVG (icons/).
+// L'accès à GitHub se fait dans ui.html.
 // Pas de syntaxe récente (?. ou ??) : le bac à sable de Figma ne la garantit pas.
 
 var TOKENS_DIR = "tokens/source/";
@@ -356,6 +357,123 @@ async function importFiles(files, apply) {
   return report;
 }
 
+// ---------- Icônes : Figma -> fichiers SVG ----------
+
+var ICONS_DIR = "icons/";
+var ICON_SIZES = [16, 20, 24];
+var ICON_STROKE = "1.5";
+var ICON_NAME = /^icon_[a-z0-9]+(_[a-z0-9]+)+$/;
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Nettoie le SVG exporté par Figma pour qu'il soit utilisable tel quel dans le code :
+// couleurs en currentColor, découpe inutile retirée, identifiants uniques.
+// Renvoie { svg, problems } ; les problèmes signalent un écart aux règles des icônes.
+function normalizeSvg(svg, name, size) {
+  var problems = [];
+  var s = String(svg).replace(/\r\n/g, "\n").trim();
+
+  // Découpe au cadre de l'icône (« Clip content ») : inutile, et ses identifiants
+  // entreraient en collision quand plusieurs icônes sont dans la même page.
+  var defs = /<defs>([\s\S]*?)<\/defs>/.exec(s);
+  if (defs) {
+    var clipIds = [];
+    var rest = defs[1].replace(/<clipPath id="([^"]+)">\s*<rect width="([\d.]+)" height="([\d.]+)"[^>]*\/>\s*<\/clipPath>/g,
+      function (all, id, w, h) {
+        if (Number(w) === size && Number(h) === size) { clipIds.push(id); return ""; }
+        return all;
+      });
+    clipIds.forEach(function (id) {
+      s = s.replace(new RegExp('\\s*clip-path="url\\(#' + escapeRegExp(id) + '\\)"', "g"), "");
+    });
+    s = rest.trim() ? s.replace(defs[0], "<defs>" + rest + "</defs>") : s.replace(/\s*<defs>[\s\S]*?<\/defs>/, "");
+    s = s.replace(/<g>([\s\S]*?)<\/g>/g, function (all, inner) { return /<g[\s>]/.test(inner) ? all : inner; });
+  }
+
+  // Identifiants restants (masques, découpes réelles) : préfixés par le nom de l'icône
+  s = s.replace(/\bid="([^"]+)"/g, function (all, id) { return 'id="' + name + "-" + id + '"'; })
+    .replace(/url\(#([^)]+)\)/g, function (all, id) { return "url(#" + name + "-" + id + ")"; });
+
+  // Fond du composant exporté comme un rectangle plein de la taille de l'icône
+  s = s.replace(new RegExp('\\s*<rect width="' + size + '" height="' + size + '" fill="[^"]+"\\s*/>', "g"), "");
+
+  if (/<(linearGradient|radialGradient)\b/.test(s)) problems.push(name + " (" + size + ") : dégradé interdit sur une icône");
+  if (/<(filter|image)\b/.test(s)) problems.push(name + " (" + size + ") : effet ou image interdit sur une icône");
+
+  // Couleurs : la couleur vient du CSS (color), jamais du fichier
+  s = s.replace(/\b(fill|stroke)="(?!none")[^"]*"/g, function (all, attr, i) {
+    return i < s.indexOf(">") ? all : attr + '="currentColor"';
+  });
+  s = s.replace(/(<svg\b[^>]*?)\s(fill|stroke)="(?!none")[^"]*"/, "$1");
+
+  var widths = {};
+  s.replace(/stroke-width="([^"]+)"/g, function (all, w) { widths[w] = true; return all; });
+  Object.keys(widths).forEach(function (w) {
+    if (w !== ICON_STROKE) problems.push(name + " (" + size + ") : trait de " + w + " px au lieu de " + ICON_STROKE + " (trait intérieur ou extérieur ? le passer en centré)");
+  });
+  if (/stroke-line(cap|join)="round"/.test(s)) problems.push(name + " (" + size + ") : extrémités ou jonctions arrondies");
+  if (!/viewBox="0 0 [\d.]+ [\d.]+"/.test(s)) problems.push(name + " (" + size + ") : viewBox absent");
+
+  s = s.replace(/\n\s*\n/g, "\n"); // lignes vides laissées par les éléments retirés
+  return { svg: s + "\n", problems: problems };
+}
+
+// Taille d'une variante : propriété dont la valeur est 16, 20 ou 24 (Taille, Size...), sinon la largeur.
+function iconSize(node) {
+  var props = node.variantProperties || {};
+  var keys = Object.keys(props);
+  for (var i = 0; i < keys.length; i++) {
+    var n = parseInt(String(props[keys[i]]).replace(/px$/i, ""), 10);
+    if (ICON_SIZES.indexOf(n) >= 0) return n;
+  }
+  return Math.round(node.width);
+}
+
+async function exportIcons() {
+  await figma.loadAllPagesAsync();
+  var nodes = figma.root.findAllWithCriteria({ types: ["COMPONENT_SET", "COMPONENT"] });
+  var files = {};
+  var problems = [];
+  var count = 0;
+
+  for (var i = 0; i < nodes.length; i++) {
+    var node = nodes[i];
+    if (node.type === "COMPONENT" && node.parent && node.parent.type === "COMPONENT_SET") continue; // traité avec son ensemble
+    var name = node.name.trim();
+    if (name.indexOf("icon_") !== 0) continue;
+    if (!ICON_NAME.test(name)) {
+      problems.push(name + " : nom hors du format icon_<famille>_<nom> (snake_case, sans accent), ignorée");
+      continue;
+    }
+    count++;
+    var variants = node.type === "COMPONENT_SET" ? node.children.filter(function (c) { return c.type === "COMPONENT"; }) : [node];
+    var seen = {};
+    for (var j = 0; j < variants.length; j++) {
+      var size = iconSize(variants[j]);
+      if (ICON_SIZES.indexOf(size) < 0) {
+        problems.push(name + " : variante de " + size + " px ignorée (tailles attendues : " + ICON_SIZES.join(", ") + ")");
+        continue;
+      }
+      if (seen[size]) {
+        problems.push(name + " : deux variantes en " + size + " px, seule la première est exportée");
+        continue;
+      }
+      seen[size] = true;
+      var raw = await variants[j].exportAsync({ format: "SVG_STRING", svgOutlineText: false, svgIdAttribute: false, svgSimplifyStroke: true });
+      var out = normalizeSvg(raw, name, size);
+      problems = problems.concat(out.problems);
+      files[ICONS_DIR + size + "/" + name + ".svg"] = out.svg;
+    }
+    ICON_SIZES.forEach(function (sz) {
+      if (!seen[sz]) problems.push(name + " : variante " + sz + " px absente");
+    });
+  }
+
+  return { files: files, problems: problems, count: count };
+}
+
 // ---------- Messages avec l'interface ----------
 
 function post(msg) {
@@ -375,6 +493,9 @@ figma.ui.onmessage = async function (msg) {
     } else if (msg.type === "export") {
       var result = await exportFiles();
       post({ type: "exported", files: result.files, problems: result.problems });
+    } else if (msg.type === "export-icons") {
+      var icons = await exportIcons();
+      post({ type: "icons-exported", files: icons.files, problems: icons.problems, count: icons.count });
     } else if (msg.type === "plan-import" || msg.type === "apply-import") {
       var apply = msg.type === "apply-import";
       var report = await importFiles(msg.files, apply);

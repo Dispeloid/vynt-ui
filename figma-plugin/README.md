@@ -3,6 +3,7 @@
 Relie les variables Figma au dossier `tokens/source/`, dans les deux sens, sans Tokens Studio ni export manuel.
 
 - **Figma → GitHub** : exporte les variables du fichier ouvert et ouvre une pull request. La CI vérifie le build, le lint et les contrastes.
+- **Icônes, Figma → GitHub** : exporte les composants `icon_*` en SVG dans `icons/16`, `icons/20` et `icons/24` (couleur en `currentColor`, découpe et fond retirés) et ouvre une pull request. Signale les écarts aux règles : trait différent de 1,5 px, extrémités arrondies, dégradé, variante manquante, nom hors format.
 - **GitHub → Figma** : lit les tokens de `main` et met à jour les variables, descriptions et portées comprises. Rien n'est supprimé.
 
 Chaque action montre d'abord ce qui va changer, token par token, avant d'écrire quoi que ce soit.
@@ -29,6 +30,8 @@ Colle-le dans **Connexion GitHub** puis **Enregistrer**. Il est gardé dans le s
 
 **Après une modification dans Figma** : *Comparer avec le dépôt* → relis la liste des changements → *Ouvrir la pull request*. Une branche `figma-sync/<date>` est créée depuis `main`.
 
+**Après une modification d'icône dans Figma** : *Comparer les icônes* → relis la liste → *Ouvrir la pull request* (branche `figma-icons/<date>`). Une icône absente de Figma est supprimée du dépôt dans la pull request.
+
 **Après une modification dans le dépôt** (merge d'une PR) : *Charger depuis le dépôt* → relis l'aperçu → *Appliquer à Figma*.
 
 ## Correspondance Figma ↔ fichiers
@@ -49,6 +52,7 @@ L'ordre des collections et des modes est écrit dans `$metadata.json`. Le format
 
 - Un alias doit viser une variable **locale** au fichier (pas une bibliothèque externe).
 - Les noms de variables doivent être uniques d'une collection à l'autre, car un alias ne contient pas le nom de la collection.
+- Icônes : composant ou ensemble de variantes nommé `icon_<famille>_<nom>`. La taille est lue dans la propriété de variante qui vaut 16, 20 ou 24, sinon dans la largeur du composant.
 - L'import ne supprime jamais de variable : celles qui manquent dans le dépôt sont listées pour que tu décides.
 
 ## Tests
