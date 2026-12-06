@@ -39,7 +39,7 @@ Aucune dépendance : Node 22 suffit.
 Installer une version figée, depuis son tag :
 
 ```bash
-npm install --save-dev github:Dispeloid/vynt-ui#v0.1.0
+npm install --save-dev github:Dispeloid/vynt-ui#v0.2.0
 ```
 
 Puis, dans le `package.json` du projet :
@@ -56,10 +56,11 @@ Puis, dans le `package.json` du projet :
 - `vynt-icons` génère les sprites d'icônes `node_modules/vynt-ui/icons/dist/sprite-<taille>.svg` (voir [docs/icons.md](docs/icons.md)).
 - `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
 
-Sans installation, `tokens.css` est aussi joint à chaque release :
+Sans installation, `tokens.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
 
 ```bash
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.1.0/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.2.0/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.2.0/sprite-24.svg
 ```
 
 ## Lint
