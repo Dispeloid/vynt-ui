@@ -67,10 +67,20 @@ function createFakeFigma() {
 
   const ui = { posted: [], onmessage: null, postMessage(m) { ui.posted.push(m); } };
   const storage = new Map();
+  const components = []; // nœuds renvoyés par findAllWithCriteria (icônes)
+  let pagesLoaded = false;
   return {
     variables: api,
     ui,
-    root: { name: "VYNT (test)" },
+    root: {
+      name: "VYNT (test)",
+      findAllWithCriteria({ types }) {
+        if (!pagesLoaded) throw new Error("loadAllPagesAsync doit être appelé avant (documentAccess: dynamic-page)");
+        return components.filter((n) => types.includes(n.type));
+      },
+    },
+    loadAllPagesAsync: async () => { pagesLoaded = true; },
+    _components: components,
     showUI() {},
     notify() {},
     openExternal() {},
@@ -114,13 +124,27 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const context = {
   importFiles: async (files, apply) => plain(await raw.importFiles(files, apply)),
   exportFiles: async () => plain(await raw.exportFiles()),
+  exportIcons: async () => plain(await raw.exportIcons()),
+  normalizeSvg: (svg, name, size) => plain(raw.normalizeSvg(svg, name, size)),
   toHex: raw.toHex,
   fromHex: raw.fromHex,
 };
 const lib = {
   diffFiles: (a, b) => plain(rawLib.diffFiles(a, b)),
+  diffIconFiles: (a, b) => plain(rawLib.diffIconFiles(a, b)),
   prBody: rawLib.prBody,
+  iconPrBody: rawLib.iconPrBody,
+  branchName: rawLib.branchName,
 };
+
+// SVG tel que Figma l'exporte : découpe au cadre, fond blanc, couleurs en hexadécimal
+function figmaSvg(size, body, clip = true) {
+  const inner = clip
+    ? `<g clip-path="url(#clip0_12_34)">\n${body}\n</g>\n<defs>\n<clipPath id="clip0_12_34">\n<rect width="${size}" height="${size}" fill="white"/>\n</clipPath>\n</defs>`
+    : body;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" xmlns="http://www.w3.org/2000/svg">\n${inner}\n</svg>`;
+}
+const PATH = '<path d="M5 12H19M13 6L19 12L13 18" stroke="#F2F2F2" stroke-width="1.5"/>';
 
 await test("import des tokens du dépôt dans un Figma vide", async () => {
   const plan = await context.importFiles(repoFiles, false);
@@ -215,6 +239,66 @@ await test("couleurs : conversion hexadécimale aller-retour", () => {
     assert.equal(context.toHex(context.fromHex(hex)), hex);
   }
   assert.equal(context.toHex(context.fromHex("#FFF")), "#ffffff");
+});
+
+await test("icônes : le SVG de Figma est nettoyé (currentColor, découpe et fond retirés)", () => {
+  const { svg, problems } = context.normalizeSvg(figmaSvg(24, '<rect width="24" height="24" fill="white"/>\n' + PATH), "icon_navigation_suivant", 24);
+  assert.deepEqual(problems, []);
+  assert.equal(svg,
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+    '<path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.5"/>\n</svg>\n');
+});
+
+await test("icônes : les écarts aux règles sont signalés", () => {
+  const body = '<path d="M5 12H19" stroke="#F2F2F2" stroke-width="3" stroke-linecap="round"/>\n' +
+    '<linearGradient id="g"/><circle cx="12" cy="12" r="1" fill="url(#g)"/>';
+  const { svg, problems } = context.normalizeSvg(figmaSvg(16, body, false), "icon_actions_test", 16);
+  assert.deepEqual(problems, [
+    "icon_actions_test (16) : dégradé interdit sur une icône",
+    "icon_actions_test (16) : trait de 3 px au lieu de 1.5 (trait intérieur ou extérieur ? le passer en centré)",
+    "icon_actions_test (16) : extrémités ou jonctions arrondies",
+  ]);
+  assert.match(svg, /id="icon_actions_test-g"/, "identifiants préfixés par le nom de l'icône");
+  assert.doesNotMatch(svg, /#F2F2F2/);
+});
+
+await test("icônes : export des composants icon_* par taille", async () => {
+  const variant = (size, svg) => ({
+    type: "COMPONENT", width: size, variantProperties: { Taille: String(size) },
+    exportAsync: async (opts) => { assert.equal(opts.format, "SVG_STRING"); return svg; },
+  });
+  const set = { type: "COMPONENT_SET", name: "icon_navigation_suivant", children: [16, 20, 24].map((s) => variant(s, figmaSvg(s, PATH))) };
+  set.children.forEach((c) => { c.parent = set; });
+  const incomplete = { type: "COMPONENT_SET", name: "icon_actions_copier", children: [variant(24, figmaSvg(24, PATH)), variant(32, figmaSvg(32, PATH))] };
+  incomplete.children.forEach((c) => { c.parent = incomplete; });
+  figma._components.push(set, ...set.children, incomplete, ...incomplete.children,
+    { type: "COMPONENT", name: "Icône Menu", width: 24, parent: { type: "FRAME" } },
+    { type: "COMPONENT", name: "Bouton_primaire", width: 160, parent: { type: "FRAME" } });
+
+  const { files, problems, count } = await context.exportIcons();
+  assert.equal(count, 2);
+  assert.deepEqual(Object.keys(files).sort(), [
+    "icons/16/icon_navigation_suivant.svg", "icons/20/icon_navigation_suivant.svg", "icons/24/icon_actions_copier.svg", "icons/24/icon_navigation_suivant.svg",
+  ]);
+  assert.match(files["icons/16/icon_navigation_suivant.svg"], /viewBox="0 0 16 16"/);
+  assert.deepEqual(problems, [
+    "icon_actions_copier : variante de 32 px ignorée (tailles attendues : 16, 20, 24)",
+    "icon_actions_copier : variante 16 px absente",
+    "icon_actions_copier : variante 20 px absente",
+  ]);
+
+  // Comparaison avec le dépôt et texte de la pull request
+  const repo = { "icons/24/icon_navigation_suivant.svg": files["icons/24/icon_navigation_suivant.svg"], "icons/24/icon_vieux_nom.svg": "<svg/>" };
+  const diff = lib.diffIconFiles(repo, files);
+  assert.deepEqual(diff.map((f) => f.status + " " + f.path), [
+    "nouveau icons/16/icon_navigation_suivant.svg", "nouveau icons/20/icon_navigation_suivant.svg",
+    "nouveau icons/24/icon_actions_copier.svg", "supprimé icons/24/icon_vieux_nom.svg",
+  ]);
+  const body = lib.iconPrBody(diff, "VYNT", problems);
+  assert.match(body, /### Nouvelles \(3\)\n- `icons\/16\/icon_navigation_suivant\.svg`/);
+  assert.match(body, /### Supprimées \(absentes de Figma\) \(1\)/);
+  assert.match(body, /### À vérifier dans Figma\n- icon_actions_copier : variante de 32 px/);
+  assert.match(lib.branchName(new Date(2026, 11, 6, 9, 5, 0), "figma-icons"), /^figma-icons\/20261206-090500$/);
 });
 
 await test("les messages de l'interface passent par figma.ui.onmessage", async () => {
