@@ -566,7 +566,11 @@ onmessage = async function (event) {
   } else if (msg.type === "icons-exported") {
     setStatus("icons-status", "Comparaison avec " + settings.repo + "@" + settings.branch + "…");
     try {
-      if (!msg.count) throw new Error("Aucun composant icon_* trouvé dans ce fichier.");
+      if (!msg.count) {
+        $("icons-result").textContent = "";
+        renderGroup($("icons-result"), "Diagnostic", msg.problems);
+        throw new Error("Aucun composant icon_* trouvé dans ce fichier.");
+      }
       var iconsBase = await readRepoIcons();
       var iconsDiff = diffIconFiles(iconsBase.files, msg.files);
       renderIcons(iconsDiff, msg.problems, msg.count);

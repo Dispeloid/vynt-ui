@@ -362,7 +362,13 @@ async function importFiles(files, apply) {
 var ICONS_DIR = "icons/";
 var ICON_SIZES = [16, 20, 24];
 var ICON_STROKE = "1.5";
-var ICON_NAME = /^icon_[a-z0-9]+(_[a-z0-9]+)+$/;
+var ACCENTS = { "à": "a", "â": "a", "ä": "a", "ç": "c", "é": "e", "è": "e", "ê": "e", "ë": "e", "î": "i", "ï": "i", "ô": "o", "ö": "o", "ù": "u", "û": "u", "ü": "u", "ÿ": "y", "œ": "oe", "æ": "ae" };
+
+// Nom du composant Figma -> nom de fichier : "icon_Pièce jointe" -> "icon_piece_jointe".
+function iconFileName(name) {
+  var s = name.toLowerCase().replace(/[^ -~]/g, function (c) { return ACCENTS[c] || "_"; });
+  return s.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
 
 function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -437,16 +443,18 @@ async function exportIcons() {
   var files = {};
   var problems = [];
   var count = 0;
+  var used = {}; // nom de fichier -> nom Figma
 
   for (var i = 0; i < nodes.length; i++) {
     var node = nodes[i];
     if (node.type === "COMPONENT" && node.parent && node.parent.type === "COMPONENT_SET") continue; // traité avec son ensemble
-    var name = node.name.trim();
-    if (name.indexOf("icon_") !== 0) continue;
-    if (!ICON_NAME.test(name)) {
-      problems.push(name + " : nom hors du format icon_<famille>_<nom> (snake_case, sans accent), ignorée");
+    if (node.name.trim().toLowerCase().indexOf("icon_") !== 0) continue;
+    var name = iconFileName(node.name.trim());
+    if (name === "icon" || used[name]) {
+      problems.push(node.name + " : nom de fichier " + name + ".svg " + (used[name] ? "déjà pris par " + used[name] : "vide") + ", ignorée");
       continue;
     }
+    used[name] = node.name;
     count++;
     var variants = node.type === "COMPONENT_SET" ? node.children.filter(function (c) { return c.type === "COMPONENT"; }) : [node];
     var seen = {};
@@ -469,6 +477,22 @@ async function exportIcons() {
     ICON_SIZES.forEach(function (sz) {
       if (!seen[sz]) problems.push(name + " : variante " + sz + " px absente");
     });
+  }
+
+  // Aucune icône reconnue : montrer les noms qui y ressemblent, pour corriger le nommage
+  if (!count) {
+    var names = [];
+    nodes.forEach(function (n) {
+      if (n.type === "COMPONENT" && n.parent && n.parent.type === "COMPONENT_SET") return;
+      if (/ic[oô]ne?/i.test(n.name) && names.indexOf(n.name) < 0) names.push(n.name);
+    });
+    var setsCount = nodes.filter(function (n) { return n.type === "COMPONENT_SET"; }).length;
+    problems.push(nodes.length + " composant(s) dans le fichier, dont " + setsCount + " ensemble(s) de variantes. Aucun ne commence par « icon_ ».");
+    if (names.length) {
+      problems.push("Noms qui contiennent « icon » ou « icône » (" + names.length + ") : " + names.slice(0, 15).join(" · ") + (names.length > 15 ? " …" : ""));
+    } else {
+      problems.push("Aucun nom ne contient « icon » ou « icône » : les icônes sont peut-être dans un autre fichier (bibliothèque).");
+    }
   }
 
   return { files: files, problems: problems, count: count };
