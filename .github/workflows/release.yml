@@ -1,5 +1,5 @@
 name: Release
-# Déclenché par un tag de version (ex. v0.2.0). Publie le CSS des tokens comme artefact de la release.
+# Déclenché par un tag de version (ex. v0.2.0). Publie le CSS des tokens et les sprites d'icônes comme artefacts de la release.
 on:
   push:
     tags:
@@ -18,12 +18,12 @@ jobs:
           node-version: 22
       - name: Vérifier (build, lint, contrastes)
         run: npm test
-      - name: Générer tokens.css
+      - name: Générer tokens.css et les sprites d'icônes
         run: npm run build
-      - name: Créer la release et joindre tokens.css
+      - name: Créer la release et joindre tokens.css et les sprites
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" tokens/dist/tokens.css \
+          gh release create "$GITHUB_REF_NAME" tokens/dist/tokens.css icons/dist/sprite-*.svg \
             --title "VYNT UI $GITHUB_REF_NAME" \
             --generate-notes
