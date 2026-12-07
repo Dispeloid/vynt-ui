@@ -1,4 +1,4 @@
-/* Bouton primaire VYNT UI (Figma : Bouton_primaire).
+/* Boutons VYNT UI : primaire (Figma : Bouton_primaire) et secondaire (.vynt-button--secondary, Bouton_secondaire).
    Coins haut droit et bas gauche biseautés à 45°. Le fond et le trait de focus sont dessinés
    par deux pseudo-éléments découpés à la même forme : un outline serait coupé par le biseau.
    HTML et accessibilité : voir README.md. */
@@ -72,11 +72,12 @@
   );
 }
 
-.vynt-button:hover {
+/* Survol et pressé : jamais sur un bouton désactivé */
+.vynt-button:hover:not(:disabled, [aria-disabled="true"]) {
   --_fill: var(--button-primary-bg-hover);
 }
 
-.vynt-button:active {
+.vynt-button:active:not(:disabled, [aria-disabled="true"]) {
   --_fill: var(--button-primary-bg-pressed);
 }
 
@@ -91,6 +92,28 @@
   --_fill: var(--bg-tertiary);
   color: var(--text-disabled);
   cursor: not-allowed;
+}
+
+/* Variante secondaire (Figma : Bouton_secondaire) : fond sombre et contour.
+   Le contour est la couche du dessous, visible sur l'épaisseur --_ring-width. */
+.vynt-button--secondary {
+  --_fill: var(--button-secondary-bg);
+  --_ring: var(--button-secondary-border);
+  --_ring-width: var(--stroke-border);
+  color: var(--button-secondary-text);
+}
+
+.vynt-button--secondary:hover:not(:disabled, [aria-disabled="true"]) {
+  --_fill: var(--button-secondary-bg-hover);
+}
+
+.vynt-button--secondary:active:not(:disabled, [aria-disabled="true"]) {
+  --_fill: var(--button-secondary-bg-pressed);
+}
+
+.vynt-button--secondary:focus-visible {
+  --_ring: var(--border-focus);
+  --_ring-width: var(--stroke-focus);
 }
 
 /* Contraste élevé (Windows) : les fonds sont remplacés par le système, la forme disparaît.
