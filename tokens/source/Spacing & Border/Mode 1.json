@@ -40,8 +40,16 @@
       "value": 40,
       "type": "number"
     },
+    "spacing_600": {
+      "value": 48,
+      "type": "number"
+    },
     "spacing_800": {
       "value": 64,
+      "type": "number"
+    },
+    "spacing_2000": {
+      "value": 160,
       "type": "number"
     }
   },
