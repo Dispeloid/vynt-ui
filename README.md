@@ -11,6 +11,7 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 - `tokens/dist/tokens.css` : variables CSS générées à partir de l'export
 - `lint/` : vérification qui refuse les couleurs et les tailles écrites en dur
 - `icons/` : SVG des icônes, exportés de Figma
+- `logos/` : logos de la Logothèque Figma en SVG (voir son README)
 - `components/` : composants en HTML et CSS, sans framework, un dossier par composant (CSS, README avec le HTML attendu et l'accessibilité, démonstration)
 - `docs/` : règles d'usage des tokens et des icônes
 - `examples/` : exemples conformes

@@ -18,6 +18,7 @@
     "scripts/build-components.mjs",
     "docs/",
     "icons/",
+    "logos/",
     "components/"
   ],
   "scripts": {
