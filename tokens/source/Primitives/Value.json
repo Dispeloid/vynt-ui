@@ -93,14 +93,6 @@
   },
   "Ambiance": {
     "Teal": {
-      "ambiance-teal-400": {
-        "value": "#60a0a0",
-        "type": "color"
-      },
-      "ambiance-teal-600": {
-        "value": "#107868",
-        "type": "color"
-      },
       "ambiance-teal-50": {
         "value": "#f3f8f8",
         "type": "color"
@@ -117,8 +109,16 @@
         "value": "#89b8b8",
         "type": "color"
       },
+      "ambiance-teal-400": {
+        "value": "#60a0a0",
+        "type": "color"
+      },
       "ambiance-teal-500": {
         "value": "#30948c",
+        "type": "color"
+      },
+      "ambiance-teal-600": {
+        "value": "#107868",
         "type": "color"
       },
       "ambiance-teal-700": {
@@ -139,10 +139,6 @@
       }
     },
     "Ochre": {
-      "ambiance-ochre-500": {
-        "value": "#c09e58",
-        "type": "color"
-      },
       "ambiance-ochre-50": {
         "value": "#fbf9f5",
         "type": "color"
@@ -161,6 +157,10 @@
       },
       "ambiance-ochre-400": {
         "value": "#cfb57f",
+        "type": "color"
+      },
+      "ambiance-ochre-500": {
+        "value": "#c09e58",
         "type": "color"
       },
       "ambiance-ochre-600": {
@@ -185,10 +185,6 @@
       }
     },
     "Brown": {
-      "ambiance-brown-600": {
-        "value": "#765d48",
-        "type": "color"
-      },
       "ambiance-brown-50": {
         "value": "#f9f7f5",
         "type": "color"
@@ -213,6 +209,10 @@
         "value": "#94745a",
         "type": "color"
       },
+      "ambiance-brown-600": {
+        "value": "#765d48",
+        "type": "color"
+      },
       "ambiance-brown-700": {
         "value": "#5b4838",
         "type": "color"
@@ -231,10 +231,6 @@
       }
     },
     "Sage": {
-      "ambiance-sage-400": {
-        "value": "#abc0a8",
-        "type": "color"
-      },
       "ambiance-sage-50": {
         "value": "#f9faf8",
         "type": "color"
@@ -249,6 +245,10 @@
       },
       "ambiance-sage-300": {
         "value": "#c1d0be",
+        "type": "color"
+      },
+      "ambiance-sage-400": {
+        "value": "#abc0a8",
         "type": "color"
       },
       "ambiance-sage-500": {
@@ -277,10 +277,6 @@
       }
     },
     "Navy": {
-      "ambiance-navy-900": {
-        "value": "#101928",
-        "type": "color"
-      },
       "ambiance-navy-50": {
         "value": "#f3f6fa",
         "type": "color"
@@ -317,6 +313,10 @@
         "value": "#19283f",
         "type": "color"
       },
+      "ambiance-navy-900": {
+        "value": "#101928",
+        "type": "color"
+      },
       "ambiance-navy-950": {
         "value": "#090f18",
         "type": "color"
@@ -324,113 +324,13 @@
     }
   },
   "Statut": {
-    "Error": {
-      "error-100": {
-        "value": "#f5d6d1",
-        "type": "color"
-      },
-      "error-600": {
-        "value": "#d1382a",
-        "type": "color"
-      },
-      "error-900": {
-        "value": "#6b160f",
-        "type": "color"
-      },
-      "error-50": {
-        "value": "#fcf1f0",
-        "type": "color"
-      },
-      "error-200": {
-        "value": "#eeb7af",
-        "type": "color"
-      },
-      "error-300": {
-        "value": "#e7988e",
-        "type": "color"
-      },
-      "error-400": {
-        "value": "#e0786c",
-        "type": "color"
-      },
-      "error-500": {
-        "value": "#da574a",
-        "type": "color"
-      },
-      "error-700": {
-        "value": "#b02b20",
-        "type": "color"
-      },
-      "error-800": {
-        "value": "#8e2017",
-        "type": "color"
-      },
-      "error-950": {
-        "value": "#3f0d09",
-        "type": "color"
-      }
-    },
-    "Warning": {
-      "warning-100": {
-        "value": "#fbebcf",
-        "type": "color"
-      },
-      "warning-600": {
-        "value": "#c9821e",
-        "type": "color"
-      },
-      "warning-900": {
-        "value": "#6b3d0a",
-        "type": "color"
-      },
-      "warning-50": {
-        "value": "#fef8ef",
-        "type": "color"
-      },
-      "warning-200": {
-        "value": "#f6d8a6",
-        "type": "color"
-      },
-      "warning-300": {
-        "value": "#f1c57e",
-        "type": "color"
-      },
-      "warning-400": {
-        "value": "#ebb057",
-        "type": "color"
-      },
-      "warning-500": {
-        "value": "#e39b31",
-        "type": "color"
-      },
-      "warning-700": {
-        "value": "#ab6a16",
-        "type": "color"
-      },
-      "warning-800": {
-        "value": "#8b5310",
-        "type": "color"
-      },
-      "warning-950": {
-        "value": "#3f2406",
-        "type": "color"
-      }
-    },
     "Info": {
-      "info-100": {
-        "value": "#d9e3ec",
-        "type": "color"
-      },
-      "info-600": {
-        "value": "#3e5c7a",
-        "type": "color"
-      },
-      "info-900": {
-        "value": "#1f3347",
-        "type": "color"
-      },
       "info-50": {
         "value": "#f2f6f9",
+        "type": "color"
+      },
+      "info-100": {
+        "value": "#d9e3ec",
         "type": "color"
       },
       "info-200": {
@@ -449,6 +349,10 @@
         "value": "#50779e",
         "type": "color"
       },
+      "info-600": {
+        "value": "#3e5c7a",
+        "type": "color"
+      },
       "info-700": {
         "value": "#334e6a",
         "type": "color"
@@ -457,8 +361,104 @@
         "value": "#294159",
         "type": "color"
       },
+      "info-900": {
+        "value": "#1f3347",
+        "type": "color"
+      },
       "info-950": {
         "value": "#121e2a",
+        "type": "color"
+      }
+    },
+    "Warning": {
+      "warning-50": {
+        "value": "#fef8ef",
+        "type": "color"
+      },
+      "warning-100": {
+        "value": "#fbebcf",
+        "type": "color"
+      },
+      "warning-200": {
+        "value": "#f6d8a6",
+        "type": "color"
+      },
+      "warning-300": {
+        "value": "#f1c57e",
+        "type": "color"
+      },
+      "warning-400": {
+        "value": "#ebb057",
+        "type": "color"
+      },
+      "warning-500": {
+        "value": "#e39b31",
+        "type": "color"
+      },
+      "warning-600": {
+        "value": "#c9821e",
+        "type": "color"
+      },
+      "warning-700": {
+        "value": "#ab6a16",
+        "type": "color"
+      },
+      "warning-800": {
+        "value": "#8b5310",
+        "type": "color"
+      },
+      "warning-900": {
+        "value": "#6b3d0a",
+        "type": "color"
+      },
+      "warning-950": {
+        "value": "#3f2406",
+        "type": "color"
+      }
+    },
+    "Error": {
+      "error-50": {
+        "value": "#fcf1f0",
+        "type": "color"
+      },
+      "error-100": {
+        "value": "#f5d6d1",
+        "type": "color"
+      },
+      "error-200": {
+        "value": "#eeb7af",
+        "type": "color"
+      },
+      "error-300": {
+        "value": "#e7988e",
+        "type": "color"
+      },
+      "error-400": {
+        "value": "#e0786c",
+        "type": "color"
+      },
+      "error-500": {
+        "value": "#da574a",
+        "type": "color"
+      },
+      "error-600": {
+        "value": "#d1382a",
+        "type": "color"
+      },
+      "error-700": {
+        "value": "#b02b20",
+        "type": "color"
+      },
+      "error-800": {
+        "value": "#8e2017",
+        "type": "color"
+      },
+      "error-900": {
+        "value": "#6b160f",
+        "type": "color"
+      },
+      "error-950": {
+        "value": "#3f0d09",
         "type": "color"
       }
     },
