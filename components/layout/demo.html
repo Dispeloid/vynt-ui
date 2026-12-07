@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : grille</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="layout.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--spacing-0);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-300); margin-block: var(--spacing-300); }
+  p { color: var(--text-secondary); }
+  .col, .box { padding-block: var(--spacing-200); background: var(--bg-tertiary); text-align: center; font-family: var(--font-family-code); font-size: var(--font-size-label); }
+  .box { background: var(--accent); color: var(--text-on-accent); }
+  .vynt-grid { row-gap: var(--spacing-300); margin-block: var(--spacing-300); }
+  .vynt-measure { color: var(--text-primary); }
+</style>
+</head>
+<body>
+<main class="vynt-container">
+  <h1>Grille</h1>
+  <p>Colonnes : 4 en mobile, 8 en tablette, 12 en desktop. Redimensionne la fenêtre.</p>
+  <div class="vynt-grid">
+      <div class="col">01</div>
+      <div class="col">02</div>
+      <div class="col">03</div>
+      <div class="col">04</div>
+      <div class="col">05</div>
+      <div class="col">06</div>
+      <div class="col">07</div>
+      <div class="col">08</div>
+      <div class="col">09</div>
+      <div class="col">10</div>
+      <div class="col">11</div>
+      <div class="col">12</div>
+  </div>
+  <div class="vynt-grid">
+    <div class="box" style="--span: 4; --span-tablet: 4; --span-desktop: 6">span 4 / 4 / 6</div>
+    <div class="box" style="--span: 4; --span-tablet: 4; --span-desktop: 6">span 4 / 4 / 6</div>
+    <div class="box" style="--span-desktop: 4">tout / tout / 4</div>
+    <div class="box" style="--span-desktop: 8">tout / tout / 8</div>
+  </div>
+  <p class="vynt-measure">Mesure de lecture : ce paragraphe ne dépasse pas 720 px, quelle que soit la largeur de la grille. Sur un écran étroit, il occupe la largeur disponible entre les marges. Une longueur d'environ 70 caractères par ligne reste une cible à vérifier avec la police et la taille réelles.</p>
+</main>
+</body>
+</html>

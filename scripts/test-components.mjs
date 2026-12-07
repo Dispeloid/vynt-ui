@@ -23,8 +23,10 @@ for (const name of names) {
     const text = readFileSync(join(dir, name, file), "utf8");
     // Variables locales au composant (--_nom) : déclarées dans le fichier lui-même
     const local = new Set([...text.matchAll(/(--_[\w-]+)\s*:/g)].map((m) => m[1].slice(2)));
-    for (const m of text.matchAll(/var\(--([\w-]+)/g)) {
+    // var(--nom, secours) : paramètre réglé par la page (ex. --span de la grille), pas un token
+    for (const m of text.matchAll(/var\(--([\w-]+)\s*(,?)/g)) {
       const v = m[1];
+      if (m[2] && !defined.has(v) && !local.has(v)) continue;
       assert.ok(defined.has(v) || local.has(v), `${name}/${file} : --${v} n'existe pas dans tokens.css`);
       checked++;
     }
