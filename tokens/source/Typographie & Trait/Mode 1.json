@@ -214,6 +214,16 @@
     "stroke_focus": {
       "value": 2,
       "type": "number"
+    },
+    "stroke_border": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_FLOAT"
+        ]
+      },
+      "value": 1,
+      "type": "number",
+      "description": "Épaisseur des contours de composants (bouton secondaire, champs) : 1 px."
     }
   }
 }
