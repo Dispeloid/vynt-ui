@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : message d'état</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="message.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--spacing-500);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-300); margin-block: var(--spacing-300); }
+  p { color: var(--text-secondary); }
+  .stack { display: grid; gap: var(--spacing-300); max-inline-size: 25rem; }
+  .stack p { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Message d'état</h1>
+  <div class="stack">
+    <div class="vynt-message vynt-message--error">
+      <svg class="vynt-message__icon" aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_erreur"></use></svg>
+      <p>Erreur : saisissez une adresse e-mail valide.</p>
+    </div>
+    <div class="vynt-message vynt-message--success">
+      <svg class="vynt-message__icon" aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_valider"></use></svg>
+      <p>Succès : votre message a bien été envoyé.</p>
+    </div>
+    <div class="vynt-message vynt-message--warning">
+      <svg class="vynt-message__icon" aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_alerte"></use></svg>
+      <p>Attention : ajoutez la pièce jointe avant l’envoi.</p>
+    </div>
+    <div class="vynt-message vynt-message--info">
+      <svg class="vynt-message__icon" aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_information"></use></svg>
+      <p>Information : une réponse vous sera envoyée par e-mail.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

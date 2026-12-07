@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : tag</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="tag.css">
+<style>
+  body {
+    margin: 0;
+    padding: var(--spacing-500);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-300); margin-block: var(--spacing-300); }
+  p { color: var(--text-secondary); }
+  .tags { list-style: none; padding: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tag</h1>
+  <ul class="row tags" aria-label="Styles">
+    <li><span class="vynt-tag">Design UI</span></li>
+    <li><span class="vynt-tag vynt-tag--accent">Design UI</span></li>
+    <li><span class="vynt-tag vynt-tag--outline">Design UI</span></li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* Message d'état VYNT UI (Figma : Message d'état). Statuts : error, success, warning, info.
+   Icône distincte et texte explicite pour chaque statut : la couleur n'est jamais le seul repère.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-message {
+  --_bg: var(--status-info-bg);
+  --_border: var(--status-info-border);
+  --_text: var(--status-info-text);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--spacing-150) var(--spacing-200);
+  border: var(--stroke-default) solid var(--_border);
+  border-radius: var(--border-radius-0);
+  background: var(--_bg);
+  color: var(--_text);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-small);
+}
+
+.vynt-message > p {
+  margin: 0;
+}
+
+.vynt-message__icon {
+  flex: none;
+  inline-size: var(--status-icon-size);
+  block-size: var(--status-icon-size);
+  color: var(--_border);
+}
+
+.vynt-message--error {
+  --_bg: var(--status-error-bg);
+  --_border: var(--status-error-border);
+  --_text: var(--status-error-text);
+}
+
+.vynt-message--success {
+  --_bg: var(--status-success-bg);
+  --_border: var(--status-success-border);
+  --_text: var(--status-success-text);
+}
+
+.vynt-message--warning {
+  --_bg: var(--status-warning-bg);
+  --_border: var(--status-warning-border);
+  --_text: var(--status-warning-text);
+}
+
+.vynt-message--info {
+  --_bg: var(--status-info-bg);
+  --_border: var(--status-info-border);
+  --_text: var(--status-info-text);
+}
+
+@media (forced-colors: active) {
+  .vynt-message__icon {
+    color: CanvasText;
+  }
+}

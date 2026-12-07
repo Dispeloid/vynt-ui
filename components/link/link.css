@@ -1,0 +1,33 @@
+/* Lien VYNT UI (Figma : Lien). Lien autonome, souligné dans tous les états.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  padding: var(--spacing-100);
+  border-radius: var(--border-radius-50);
+  color: var(--link-default);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  text-decoration: underline;
+}
+
+/* Survol : même couleur, soulignement plus épais */
+.vynt-link:hover:not([aria-disabled="true"]) {
+  color: var(--link-hover);
+  text-decoration-thickness: var(--stroke-underline-hover);
+}
+
+/* Focus : trait intérieur, sans décaler le texte */
+.vynt-link:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+.vynt-link[aria-disabled="true"] {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
