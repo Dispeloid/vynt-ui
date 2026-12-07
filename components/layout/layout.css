@@ -1,0 +1,61 @@
+/* Grille VYNT UI (Figma : Guidelines – Grille).
+   Mobile (moins de 768 px) : 4 colonnes. Tablette (768 à 1023 px) : 8. Desktop (1024 px et plus) : 12.
+   Points de rupture écrits en dur : une variable CSS ne fonctionne pas dans @media.
+   HTML et usage : voir README.md. */
+
+/* Conteneur : marges latérales, largeur de grille plafonnée et centrée */
+.vynt-container {
+  --_margin: var(--grid-margin-mobile);
+
+  box-sizing: content-box;
+  max-inline-size: var(--grid-max-width);
+  margin-inline: auto;
+  padding-inline: var(--_margin);
+}
+
+/* Grille de colonnes fluides. Un enfant occupe toute la largeur par défaut ;
+   --span (et --span-tablet, --span-desktop) règle le nombre de colonnes. */
+.vynt-grid {
+  --_columns: var(--grid-columns-mobile);
+  --_gutter: var(--grid-gutter-mobile);
+
+  display: grid;
+  grid-template-columns: repeat(var(--_columns), minmax(0, 1fr));
+  column-gap: var(--_gutter);
+}
+
+.vynt-grid > * {
+  --_span: var(--span, var(--_columns));
+  grid-column: span min(var(--_span), var(--_columns));
+}
+
+/* Paragraphes : mesure de lecture plafonnée */
+.vynt-measure {
+  max-inline-size: var(--text-max-width);
+}
+
+@media (min-width: 768px) {
+  .vynt-container {
+    --_margin: var(--grid-margin-tablet);
+  }
+  .vynt-grid {
+    --_columns: var(--grid-columns-tablet);
+    --_gutter: var(--grid-gutter-tablet);
+  }
+  .vynt-grid > * {
+    --_span: var(--span-tablet, var(--span, var(--_columns)));
+  }
+}
+
+@media (min-width: 1024px) {
+  .vynt-container {
+    --_margin: var(--grid-margin-desktop);
+  }
+  .vynt-grid {
+    --_columns: var(--grid-columns-desktop);
+    --_gutter: var(--grid-gutter-desktop);
+  }
+  .vynt-grid > * {
+    --_span: var(--span-desktop, var(--span-tablet, var(--span, var(--_columns))));
+  }
+}

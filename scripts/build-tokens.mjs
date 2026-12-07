@@ -31,7 +31,7 @@ function flatten(node, prefix = "", out = {}) {
 }
 
 // Unité d'un nombre, d'après le nom du token. Par défaut : px (espacements, rayons, tailles, traits).
-const UNITLESS = /^(line_height|font_weight|opacity)_/; // ratios et graisses : sans unité
+const UNITLESS = /^(line_height|font_weight|opacity|grid_columns)_/; // ratios, graisses et nombres de colonnes : sans unité
 const EM = /^letter_spacing_/; // espacement des lettres : en em (-1 % dans Figma = -0.01em)
 
 // Police de secours ajoutée après chaque famille, le temps que la police se charge

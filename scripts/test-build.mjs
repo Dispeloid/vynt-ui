@@ -26,6 +26,6 @@ const expected = {
 for (const [name, value] of Object.entries(expected)) assert.equal(vars[name], value, "--" + name);
 
 for (const [name, value] of Object.entries(vars)) {
-  if (/^(line-height|font-weight|opacity)-/.test(name)) assert.doesNotMatch(value, /px|em/, "--" + name + " doit être sans unité");
+  if (/^(line-height|font-weight|opacity|grid-columns)-/.test(name)) assert.doesNotMatch(value, /px|em/, "--" + name + " doit être sans unité");
 }
 console.log(`OK : unités de tokens.css (${Object.keys(vars).length} variables)`);
