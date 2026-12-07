@@ -1,0 +1,73 @@
+/* Champ de saisie VYNT UI (Figma : Champ). Libellé persistant, zone de saisie, aide ou message d'erreur.
+   États : vide, focus, rempli, erreur (aria-invalid="true"), désactivé. HTML et accessibilité : voir README.md. */
+
+.vynt-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-100);
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.vynt-field__label,
+.vynt-field__help {
+  margin: 0;
+  font-size: var(--font-size-body-small);
+  line-height: var(--line-height-body-small);
+}
+
+.vynt-field__input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  /* Minimum et non hauteur fixe : la zone grandit avec le texte (zoom) */
+  min-block-size: var(--field-height);
+  margin: 0;
+  padding: var(--spacing-100) var(--spacing-200);
+  border: var(--stroke-border) solid var(--border-default);
+  border-radius: var(--border-radius-100);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.vynt-field__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+/* Erreur : contour et message */
+.vynt-field__input[aria-invalid="true"] {
+  border-color: var(--border-error);
+}
+
+.vynt-field__input[aria-invalid="true"] ~ .vynt-field__help {
+  color: var(--text-error);
+}
+
+/* Focus : trait de 2 px à l'intérieur (bordure + ombre), sans décaler le texte */
+.vynt-field__input:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: inset 0 0 0 calc(var(--stroke-focus) - var(--stroke-border)) var(--border-focus);
+}
+
+.vynt-field__input:disabled {
+  background: var(--bg-tertiary);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.vynt-field__input:disabled::placeholder {
+  color: var(--text-disabled);
+}
+
+/* Contraste élevé (Windows) : l'ombre disparaît, le focus passe par un outline système */
+@media (forced-colors: active) {
+  .vynt-field__input:focus-visible {
+    outline: var(--stroke-focus) solid Highlight;
+  }
+}
