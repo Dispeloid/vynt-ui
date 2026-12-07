@@ -224,6 +224,16 @@
       "value": 1,
       "type": "number",
       "description": "Épaisseur des contours de composants (bouton secondaire, champs) : 1 px."
+    },
+    "stroke_underline_hover": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_FLOAT"
+        ]
+      },
+      "value": 2,
+      "type": "number",
+      "description": "Épaisseur du soulignement d'un lien au survol : 2 px (au repos : épaisseur automatique de la police)."
     }
   }
 }
