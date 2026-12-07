@@ -1,6 +1,6 @@
 # Bouton
 
-Figma : composant `Bouton_primaire` (états Défaut, Survol, Pressé, Focus, Désactivé).
+Figma : composants `Bouton_primaire` et `Bouton_secondaire` (états Défaut, Survol, Pressé, Focus, Désactivé).
 
 ## HTML
 
@@ -16,6 +16,12 @@ Navigation vers une autre page : un lien, avec le même style.
 <a class="vynt-button" href="/contact">Me contacter</a>
 ```
 
+Secondaire : ajouter `vynt-button--secondary`.
+
+```html
+<a class="vynt-button vynt-button--secondary" href="/projets">Voir les projets</a>
+```
+
 Désactivé :
 
 ```html
@@ -23,6 +29,8 @@ Désactivé :
 ```
 
 ## États
+
+### Primaire
 
 | État | Déclencheur | Fond | Texte |
 |---|---|---|---|
@@ -32,7 +40,19 @@ Désactivé :
 | Focus | `:focus-visible` | `--button-primary-bg`, trait intérieur `--stroke-focus` en `--border-focus` | `--button-primary-text` |
 | Désactivé | `disabled` ou `aria-disabled="true"` | `--bg-tertiary` | `--text-disabled` |
 
-Taille : `--button-height` et `--button-min-width` sont des minimums. Le bouton grandit si le texte grandit (zoom, libellé long). Biseau : `--spacing-150`.
+### Secondaire
+
+| État | Fond | Contour | Texte |
+|---|---|---|---|
+| Défaut | `--button-secondary-bg` | `--stroke-border` en `--button-secondary-border` | `--button-secondary-text` |
+| Survol | `--button-secondary-bg-hover` | idem | idem |
+| Pressé | `--button-secondary-bg-pressed` | idem | idem |
+| Focus | `--button-secondary-bg` | `--stroke-focus` en `--border-focus` | idem |
+| Désactivé | `--bg-tertiary` | `--stroke-border` en `--button-secondary-border` | `--text-disabled` |
+
+Le contour est intérieur, comme dans Figma : il ne change pas la taille du bouton.
+
+Taille (les deux variantes) : `--button-height` et `--button-min-width` sont des minimums. Le bouton grandit si le texte grandit (zoom, libellé long). Biseau : `--spacing-150`.
 
 ## Accessibilité
 
