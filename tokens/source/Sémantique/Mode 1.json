@@ -157,7 +157,7 @@
     "button_secondary_bg_pressed": {
       "value": "{Background.bg_primary}",
       "type": "color",
-      "description": "PROPOSITION À VALIDER — Non appliquée aux composants. Alias sémantique vers Background/bg_primary. Aucune valeur en dur."
+      "description": "Fond du bouton secondaire à l'état pressé. Alias sémantique vers Background/bg_primary. Aucune valeur en dur."
     },
     "button_secondary_border_hover": {
       "value": "{Text.text_primary}",
