@@ -1,6 +1,6 @@
 # VYNT UI
 
-VYNT UI, le design system de Lyes Ouahrani : tokens, lint et icônes.
+VYNT UI, le design system de Lyes Ouahrani : tokens, composants, lint et icônes.
 
 Ce dépôt contient la partie technique du système : les variables de couleur, d'espacement et de rayon, exportées depuis Figma, et les outils pour les utiliser sans valeurs en dur. Les maquettes et le fichier Figma restent la source visuelle.
 
@@ -10,14 +10,15 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 - `figma-plugin/` : plugin Figma VYNT Sync, qui ouvre une pull request depuis Figma et met à jour Figma depuis le dépôt (voir son README)
 - `tokens/dist/tokens.css` : variables CSS générées à partir de l'export
 - `lint/` : vérification qui refuse les couleurs et les tailles écrites en dur
-- `icons/` : règles et, à terme, les SVG des icônes
+- `icons/` : SVG des icônes, exportés de Figma
+- `components/` : composants en HTML et CSS, sans framework, un dossier par composant (CSS, README avec le HTML attendu et l'accessibilité, démonstration)
 - `docs/` : règles d'usage des tokens et des icônes
 - `examples/` : exemples conformes
 
 ## Utilisation
 
 ```bash
-npm run build      # génère tokens/dist/tokens.css
+npm run build      # génère tokens.css, les sprites d'icônes et components.css
 npm run lint       # refuse les valeurs en dur
 npm test           # build, lint, tests du lint, contrastes et plugin
 ```
@@ -48,12 +49,14 @@ Puis, dans le `package.json` du projet :
 "scripts": {
   "tokens": "vynt-tokens",
   "icons": "vynt-icons",
+  "components": "vynt-components",
   "lint:tokens": "vynt-lint src"
 }
 ```
 
 - `vynt-tokens` génère `node_modules/vynt-ui/tokens/dist/tokens.css`, à importer avec `@import "vynt-ui/tokens/dist/tokens.css";`. À lancer après chaque installation, par exemple dans `predev` et `prebuild`.
 - `vynt-icons` génère les sprites d'icônes `node_modules/vynt-ui/icons/dist/sprite-<taille>.svg` (voir [docs/icons.md](docs/icons.md)).
+- `vynt-components` génère `node_modules/vynt-ui/components/dist/components.css`, à importer après `tokens.css`. Chaque composant s'importe aussi seul : `vynt-ui/components/button/button.css`.
 - `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
 
 Sans installation, `tokens.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
