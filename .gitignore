@@ -2,3 +2,4 @@ node_modules/
 tokens/dist/
 .DS_Store
 icons/dist/
+components/dist/

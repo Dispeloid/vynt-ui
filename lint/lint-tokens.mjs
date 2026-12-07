@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Refuse les valeurs en dur (couleurs hexadécimales, pixels, primitives) dans le code qui consomme VYNT UI.
 // Usage : node lint/lint-tokens.mjs [dossier ou fichier...]
-//   Les chemins sont lus depuis le dossier courant. Sans argument : examples/ et icons/ de vynt-ui.
+//   Les chemins sont lus depuis le dossier courant. Sans argument : examples/, icons/ et components/ de vynt-ui.
 //   Codes de sortie : 0 conforme, 1 valeurs en dur trouvées, 2 erreur d'usage (chemin introuvable, aucun fichier).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, relative, resolve, extname } from "node:path";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const base = args.length ? process.cwd() : root;
-const targets = args.length ? args : ["examples", "icons"];
+const targets = args.length ? args : ["examples", "icons", "components"];
 
 const IGNORE = new Set(["node_modules", ".git", "dist", "source", "fixtures", ".astro"]);
 const CSS_EXTS = new Set([".css"]);

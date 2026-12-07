@@ -1,0 +1,115 @@
+/* Bouton primaire VYNT UI (Figma : Bouton_primaire).
+   Coins haut droit et bas gauche biseautés à 45°. Le fond et le trait de focus sont dessinés
+   par deux pseudo-éléments découpés à la même forme : un outline serait coupé par le biseau.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-button {
+  --_chamfer: var(--spacing-150);
+  --_fill: var(--button-primary-bg);
+  --_ring: transparent;
+  --_ring-width: var(--spacing-0);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-100);
+  box-sizing: border-box;
+  /* Minimums et non tailles fixes : le bouton grandit avec le texte (zoom, libellé long). */
+  min-height: var(--button-height);
+  min-width: var(--button-min-width);
+  padding: var(--spacing-100) var(--spacing-300);
+  border: 0;
+  border-radius: var(--border-radius-0);
+  background: none;
+  color: var(--button-primary-text);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Trait de focus (couche du dessous, taille du bouton) */
+.vynt-button::before,
+/* Fond (couche du dessus, rentrée de l'épaisseur du trait) */
+.vynt-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.vynt-button::before {
+  inset: 0;
+  background: var(--_ring);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_chamfer)) 0,
+    100% var(--_chamfer),
+    100% 100%,
+    var(--_chamfer) 100%,
+    0 calc(100% - var(--_chamfer))
+  );
+}
+
+.vynt-button::after {
+  /* Biseau intérieur parallèle au biseau extérieur : c - e × (2 - √2) */
+  --_inner: calc(var(--_chamfer) - var(--_ring-width) * 0.5858);
+  inset: var(--_ring-width);
+  background: var(--_fill);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_inner)) 0,
+    100% var(--_inner),
+    100% 100%,
+    var(--_inner) 100%,
+    0 calc(100% - var(--_inner))
+  );
+}
+
+.vynt-button:hover {
+  --_fill: var(--button-primary-bg-hover);
+}
+
+.vynt-button:active {
+  --_fill: var(--button-primary-bg-pressed);
+}
+
+.vynt-button:focus-visible {
+  outline: none;
+  --_ring: var(--border-focus);
+  --_ring-width: var(--stroke-focus);
+}
+
+.vynt-button:disabled,
+.vynt-button[aria-disabled="true"] {
+  --_fill: var(--bg-tertiary);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Contraste élevé (Windows) : les fonds sont remplacés par le système, la forme disparaît.
+   On rend au bouton un contour visible, aux couleurs du système. */
+@media (forced-colors: active) {
+  .vynt-button {
+    border: var(--stroke-default) solid ButtonText;
+  }
+  .vynt-button::before,
+  .vynt-button::after {
+    display: none;
+  }
+  .vynt-button:focus-visible {
+    outline: var(--stroke-focus) solid Highlight;
+    outline-offset: var(--stroke-focus);
+  }
+  .vynt-button:disabled,
+  .vynt-button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
