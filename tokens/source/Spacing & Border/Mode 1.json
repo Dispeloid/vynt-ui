@@ -98,5 +98,53 @@
       "value": 40,
       "type": "number"
     }
+  },
+  "Grid": {
+    "grid_columns_mobile": {
+      "$extensions": {
+        "com.figma.scopes": []
+      },
+      "value": 4,
+      "type": "number",
+      "description": "Nombre de colonnes de la grille (mobile) : 4. Sans unité."
+    },
+    "grid_columns_tablet": {
+      "$extensions": {
+        "com.figma.scopes": []
+      },
+      "value": 8,
+      "type": "number",
+      "description": "Nombre de colonnes de la grille (tablet) : 8. Sans unité."
+    },
+    "grid_columns_desktop": {
+      "$extensions": {
+        "com.figma.scopes": []
+      },
+      "value": 12,
+      "type": "number",
+      "description": "Nombre de colonnes de la grille (desktop) : 12. Sans unité."
+    }
+  },
+  "Size": {
+    "size_1312": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": 1312,
+      "type": "number",
+      "description": "Largeur maximale de la grille : 1312 px (1440 − 2 × 64)."
+    },
+    "size_720": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": 720,
+      "type": "number",
+      "description": "Largeur maximale d'un paragraphe : 720 px."
+    }
   }
 }

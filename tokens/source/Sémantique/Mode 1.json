@@ -305,5 +305,87 @@
       "type": "number",
       "description": "Hauteur de la zone de saisie des champs (48 px). En code : hauteur minimale."
     }
+  },
+  "Grid": {
+    "grid_gutter_mobile": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_200}",
+      "type": "number",
+      "description": "Gouttière de la grille, mobile (moins de 768 px) : spacing_200."
+    },
+    "grid_gutter_tablet": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_300}",
+      "type": "number",
+      "description": "Gouttière de la grille, tablette (768 à 1023 px) : spacing_300."
+    },
+    "grid_gutter_desktop": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_300}",
+      "type": "number",
+      "description": "Gouttière de la grille, desktop (1024 px et plus) : spacing_300."
+    },
+    "grid_margin_mobile": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_300}",
+      "type": "number",
+      "description": "Marge latérale de la page, mobile : spacing_300."
+    },
+    "grid_margin_tablet": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_400}",
+      "type": "number",
+      "description": "Marge latérale de la page, tablette : spacing_400."
+    },
+    "grid_margin_desktop": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "GAP"
+        ]
+      },
+      "value": "{Spacing.spacing_800}",
+      "type": "number",
+      "description": "Marge latérale minimale de la page, desktop : spacing_800. Au-delà de 1440 px, le conteneur est centré et les marges grandissent."
+    },
+    "grid_max_width": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Size.size_1312}",
+      "type": "number",
+      "description": "Largeur maximale de la grille. Alias de size_1312."
+    },
+    "text_max_width": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Size.size_720}",
+      "type": "number",
+      "description": "Largeur maximale des paragraphes (mesure de lecture). Alias de size_720. Sur petit écran, la largeur disponible prime."
+    }
   }
 }
