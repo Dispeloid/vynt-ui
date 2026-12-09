@@ -46,5 +46,23 @@
     "fg": "status-warning-border",
     "bg": "status-warning-bg",
     "min": 3
+  },
+  {
+    "name": "Bordure de champ en erreur sur fond secondaire",
+    "fg": "border-error",
+    "bg": "bg-secondary",
+    "min": 3
+  },
+  {
+    "name": "Texte d’erreur de champ sur fond secondaire",
+    "fg": "text-error",
+    "bg": "bg-secondary",
+    "min": 4.5
+  },
+  {
+    "name": "Texte secondaire sur fond secondaire",
+    "fg": "text-secondary",
+    "bg": "bg-secondary",
+    "min": 4.5
   }
 ]

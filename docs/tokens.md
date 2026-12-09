@@ -14,6 +14,26 @@
 - `ambiance` : teal, ochre, brown, sage, navy. Réservée au traitement des images, jamais à l'interface.
 - `error`, `warning`, `info`, `success` : statuts, réservés aux messages d'état (formulaire de contact, résultats d'audit de VYNT Acces)
 
+## Thèmes
+
+Les sémantiques ont deux thèmes, un par mode de la collection Sémantique dans Figma : `dark` (« Dark Mode ») et `light` (« Light Mode »). Les primitives ne changent pas.
+
+| Sélecteur | Thème |
+|---|---|
+| `:root` (sans attribut) | dark, par défaut |
+| `[data-theme="dark"]` | dark |
+| `[data-theme="light"]` | light |
+
+```html
+<html data-theme="light">
+```
+
+- L'attribut se pose sur `<html>`, ou sur une section pour l'afficher dans l'autre thème.
+- Chaque bloc fixe aussi `color-scheme` (barres de défilement et champs natifs).
+- Suivre le réglage du système (`prefers-color-scheme`) revient au site : un script pose `data-theme` avant l'affichage, pour éviter un flash du mauvais thème.
+- `npm run contrast` vérifie les paires de `lint/contrast-pairs.json` dans chaque thème.
+- Une collection à plusieurs modes doit avoir un mode Dark, et les mêmes variables dans chaque mode : sinon le build échoue.
+
 ## Espacements et rayons
 
 - `--spacing-0` à `--spacing-800`

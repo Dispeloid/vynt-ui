@@ -55,7 +55,7 @@ Puis, dans le `package.json` du projet :
 }
 ```
 
-- `vynt-tokens` génère `node_modules/vynt-ui/tokens/dist/tokens.css`, à importer avec `@import "vynt-ui/tokens/dist/tokens.css";`. À lancer après chaque installation, par exemple dans `predev` et `prebuild`.
+- `vynt-tokens` génère `node_modules/vynt-ui/tokens/dist/tokens.css`, à importer avec `@import "vynt-ui/tokens/dist/tokens.css";`. À lancer après chaque installation, par exemple dans `predev` et `prebuild`. Thème sombre par défaut, clair avec `<html data-theme="light">` (voir [docs/tokens.md](docs/tokens.md#thèmes)).
 - `vynt-icons` génère les sprites d'icônes `node_modules/vynt-ui/icons/dist/sprite-<taille>.svg` (voir [docs/icons.md](docs/icons.md)).
 - `vynt-components` génère `node_modules/vynt-ui/components/dist/components.css`, à importer après `tokens.css`. Chaque composant s'importe aussi seul : `vynt-ui/components/button/button.css`.
 - `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
