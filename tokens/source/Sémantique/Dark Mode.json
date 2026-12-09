@@ -9,7 +9,7 @@
       },
       "value": "{Neutral.neutral-950}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-950. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-950 (sombre), neutral-50 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "bg_secondary": {
       "$extensions": {
@@ -20,7 +20,7 @@
       },
       "value": "{Neutral.neutral-900}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-900. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-900 (sombre), neutral-100 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "bg_tertiary": {
       "$extensions": {
@@ -31,7 +31,7 @@
       },
       "value": "{Neutral.neutral-800}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-800 (sombre), neutral-200 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Text": {
@@ -43,7 +43,7 @@
       },
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-50 (sombre), neutral-950 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "text_secondary": {
       "$extensions": {
@@ -53,17 +53,17 @@
       },
       "value": "{Neutral.neutral-300}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-300. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-300 (sombre, 5,92:1 sur bg_primary), neutral-600 (clair, 7,59:1). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "text_disabled": {
       "value": "{Neutral.neutral-600}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-600 (sombre, 2,06:1 sur bg_primary), neutral-300 (clair, 2,65:1). Libellés inactifs ou décoratifs uniquement. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "text_on_accent": {
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "text_error": {
       "$extensions": {
@@ -73,7 +73,7 @@
       },
       "value": "{Statut.Error.error-100}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : error-100 (13:1 sur bg_secondary). Message d'erreur d'un champ. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : error-100 (sombre, 13:1 sur bg_secondary), error-800 (clair, 5,92:1). Message d&#39;erreur d&#39;un champ. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Border": {
@@ -85,7 +85,7 @@
       },
       "value": "{Neutral.neutral-400}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-400 (3,19:1 sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-400 dans les deux thèmes (3,19:1 en sombre et 3,73:1 en clair sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "border_focus": {
       "$extensions": {
@@ -95,12 +95,12 @@
       },
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-50 (sombre), neutral-950 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "border_subtle": {
       "value": "{Neutral.neutral-800}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : neutral-800 (sombre), neutral-200 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "border_error": {
       "$extensions": {
@@ -110,7 +110,7 @@
       },
       "value": "{Statut.Error.error-600}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : error-600 (3,66:1 sur bg_secondary). Contour d'un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : error-600 dans les deux thèmes (3,66:1 en sombre et 3,26:1 en clair sur bg_secondary). Contour d&#39;un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Button": {
@@ -137,37 +137,37 @@
     "button_primary_bg": {
       "value": "{Accent.accent}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : accent. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : accent. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_primary_bg_hover": {
       "value": "{Accent.accent_hover}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : accent_hover. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : accent_hover. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_primary_bg_pressed": {
       "value": "{Accent.accent_pressed}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : accent_pressed. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : accent_pressed. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_primary_text": {
       "value": "{Text.text_on_accent}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : text_on_accent. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : text_on_accent. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_secondary_bg": {
       "value": "{Background.bg_secondary}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : bg_secondary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : bg_secondary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_secondary_border": {
       "value": "{Border.border_default}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : border_default. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : border_default. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_secondary_text": {
       "value": "{Text.text_primary}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : text_primary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
+      "description": "Référence dynamique : text_primary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Alias exclusivement sémantique."
     },
     "button_secondary_bg_hover": {
       "value": "{Background.bg_tertiary}",
@@ -184,46 +184,46 @@
     "accent": {
       "value": "{Red.red-600}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : red-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : red-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "accent_hover": {
       "value": "{Red.red-700}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : red-700. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : red-700. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "accent_pressed": {
       "value": "{Red.red-800}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : red-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : red-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     },
     "accent_subtle": {
       "value": "{Red.red-100}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : red-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+      "description": "Référence dynamique : red-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Link": {
     "link_default": {
       "value": "{Text.text_primary}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : text_primary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Présentation : soulignement obligatoire, porté par la typographie ou le composant, pas par la variable de couleur. Au survol, utiliser link_hover."
+      "description": "Référence dynamique : text_primary. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Présentation : soulignement obligatoire, porté par la typographie ou le composant, pas par la variable de couleur. Au survol, utiliser link_hover."
     },
     "link_hover": {
       "value": "{Neutral.neutral-50}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Couleur du lien au survol, en remplacement de link_default."
+      "description": "Référence dynamique : neutral-50 (sombre), neutral-950 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Couleur du lien au survol, en remplacement de link_default."
     }
   },
   "Status": {
     "status_warning_bg": {
       "value": "{Statut.Warning.warning-100}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : warning-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
+      "description": "Référence dynamique : warning-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
     },
     "status_warning_text": {
       "value": "{Statut.Warning.warning-900}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : warning-900. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
+      "description": "Référence dynamique : warning-900. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
     },
     "status_warning_border": {
       "value": "{Statut.Warning.warning-700}",
@@ -233,17 +233,17 @@
     "status_info_bg": {
       "value": "{Statut.Info.info-100}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : info-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
+      "description": "Référence dynamique : info-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
     },
     "status_info_text": {
       "value": "{Statut.Info.info-900}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : info-900. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
+      "description": "Référence dynamique : info-900. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
     },
     "status_info_border": {
       "value": "{Statut.Info.info-600}",
       "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : info-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
+      "description": "Référence dynamique : info-600. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement. Réservé aux messages d’état : retours du formulaire de contact et résultats d’audit de VYNT Acces (décision du 03/12/2026). Jamais décoratif, toujours doublé par un texte."
     },
     "status_error_bg": {
       "value": "{Statut.Error.error-100}",

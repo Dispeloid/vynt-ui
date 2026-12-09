@@ -210,6 +210,7 @@ async function importFiles(files, apply) {
     varByName[v.name] = v;
   });
   var plannedNames = {}; // variables à créer (aperçu sans application)
+  var newKeys = {}; // collection + nom des variables créées (ou prévues) par cet import, tous modes confondus
 
   // 1. Collections et modes
   var isNewCol = {};
@@ -257,7 +258,14 @@ async function importFiles(files, apply) {
         continue;
       }
       entry.figmaType = type;
-      var v = varByKey[set.col.id + "\n" + entry.name];
+      var key = set.col.id + "\n" + entry.name;
+      var v = varByKey[key];
+      // Variable déjà prévue ou créée pour un autre mode de la même collection : comptée une seule fois
+      if (newKeys[key]) {
+        entry.isNew = true;
+        entry.variable = v || null;
+        continue;
+      }
       if (v && v.resolvedType !== type) {
         report.errors.push(set.setName + " : " + entry.name + " est de type " + v.resolvedType + " dans Figma et " + type + " dans le dépôt");
         entry.skip = true;
@@ -273,6 +281,7 @@ async function importFiles(files, apply) {
           plannedNames[entry.name] = true;
         }
         report.created.push(set.setName + " : " + entry.name);
+        newKeys[key] = true;
         entry.isNew = true;
       }
       entry.variable = v || null;
