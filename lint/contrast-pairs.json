@@ -64,5 +64,17 @@
     "fg": "text-secondary",
     "bg": "bg-secondary",
     "min": 4.5
+  },
+  {
+    "name": "Texte d’accent sur fond secondaire",
+    "fg": "text-accent",
+    "bg": "bg-secondary",
+    "min": 4.5
+  },
+  {
+    "name": "Texte d’accent sur fond principal",
+    "fg": "text-accent",
+    "bg": "bg-primary",
+    "min": 4.5
   }
 ]

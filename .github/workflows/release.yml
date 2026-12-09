@@ -1,5 +1,5 @@
 name: Release
-# Déclenché par un tag de version (ex. v0.4.0). Publie tokens.css, components.css et les sprites d'icônes comme artefacts de la release.
+# Déclenché par un tag de version (ex. v0.4.1). Publie tokens.css, components.css et les sprites d'icônes comme artefacts de la release.
 on:
   push:
     tags:
