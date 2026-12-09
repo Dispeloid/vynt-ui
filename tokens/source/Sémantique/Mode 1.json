@@ -76,6 +76,43 @@
       "description": "Thème sombre uniquement. Référence dynamique : error-100 (13:1 sur bg_secondary). Message d'erreur d'un champ. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
+  "Border": {
+    "border_default": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Neutral.neutral-400}",
+      "type": "color",
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-400 (3,19:1 sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_focus": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Neutral.neutral-50}",
+      "type": "color",
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_subtle": {
+      "value": "{Neutral.neutral-800}",
+      "type": "color",
+      "description": "Thème sombre uniquement. Référence dynamique : neutral-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_error": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Statut.Error.error-600}",
+      "type": "color",
+      "description": "Thème sombre uniquement. Référence dynamique : error-600 (3,66:1 sur bg_secondary). Contour d'un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    }
+  },
   "Button": {
     "button_height": {
       "$extensions": {
@@ -141,43 +178,6 @@
       "value": "{Background.bg_primary}",
       "type": "color",
       "description": "Fond du bouton secondaire à l'état pressé. Alias sémantique vers Background/bg_primary. Aucune valeur en dur."
-    }
-  },
-  "Border": {
-    "border_default": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Neutral.neutral-400}",
-      "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-400 (3,19:1 sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_focus": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Neutral.neutral-50}",
-      "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-50. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_subtle": {
-      "value": "{Neutral.neutral-800}",
-      "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : neutral-800. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_error": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Statut.Error.error-600}",
-      "type": "color",
-      "description": "Thème sombre uniquement. Référence dynamique : error-600 (3,66:1 sur bg_secondary). Contour d'un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Accent": {
