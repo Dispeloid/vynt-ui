@@ -1,7 +1,7 @@
 {
   "name": "vynt-ui",
-  "version": "0.2.0",
-  "description": "VYNT UI : tokens, lint et icônes du design system de Lyes Ouahrani.",
+  "version": "0.3.0",
+  "description": "VYNT UI : tokens, lint, icônes, logos et composants du design system de Lyes Ouahrani.",
   "license": "MIT",
   "type": "module",
   "bin": {

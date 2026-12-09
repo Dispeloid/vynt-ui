@@ -41,7 +41,7 @@ Aucune dépendance : Node 22 suffit.
 Installer une version figée, depuis son tag :
 
 ```bash
-npm install --save-dev github:Dispeloid/vynt-ui#v0.2.0
+npm install --save-dev github:Dispeloid/vynt-ui#v0.3.0
 ```
 
 Puis, dans le `package.json` du projet :
@@ -60,11 +60,12 @@ Puis, dans le `package.json` du projet :
 - `vynt-components` génère `node_modules/vynt-ui/components/dist/components.css`, à importer après `tokens.css`. Chaque composant s'importe aussi seul : `vynt-ui/components/button/button.css`.
 - `vynt-lint src` vérifie le dossier `src` (chemins lus depuis le dossier courant). À lancer en CI comme étape bloquante.
 
-Sans installation, `tokens.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
+Sans installation, `tokens.css`, `components.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
 
 ```bash
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.2.0/tokens.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.2.0/sprite-24.svg
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.3.0/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.3.0/components.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.3.0/sprite-24.svg
 ```
 
 ## Lint
@@ -86,10 +87,10 @@ Codes de sortie : `0` conforme, `1` valeurs en dur trouvées, `2` chemin introuv
 2. Créer le tag et le pousser :
    ```bash
    git checkout main && git pull
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.3.0
+   git push origin v0.3.0
    ```
-3. La CI relance `npm test`, génère `tokens.css` et crée la release GitHub avec le fichier joint.
+3. La CI relance `npm test`, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
 
 ## Principe
 
