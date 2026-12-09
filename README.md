@@ -41,7 +41,7 @@ Aucune dépendance : Node 22 suffit.
 Installer une version figée, depuis son tag :
 
 ```bash
-npm install --save-dev github:Dispeloid/vynt-ui#v0.4.0
+npm install --save-dev github:Dispeloid/vynt-ui#v0.4.1
 ```
 
 Puis, dans le `package.json` du projet :
@@ -63,9 +63,9 @@ Puis, dans le `package.json` du projet :
 Sans installation, `tokens.css`, `components.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
 
 ```bash
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.0/tokens.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.0/components.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.0/sprite-24.svg
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/components.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/sprite-24.svg
 ```
 
 ## Lint
@@ -87,8 +87,8 @@ Codes de sortie : `0` conforme, `1` valeurs en dur trouvées, `2` chemin introuv
 2. Créer le tag et le pousser :
    ```bash
    git checkout main && git pull
-   git tag v0.4.0
-   git push origin v0.4.0
+   git tag v0.4.1
+   git push origin v0.4.1
    ```
 3. La CI relance `npm test`, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
 
