@@ -189,15 +189,21 @@ await test("un changement dans Figma apparaît dans le diff de la pull request",
 
   const { files } = await context.exportFiles();
   const diff = lib.diffFiles(repoFiles, files);
-  assert.equal(diff.length, 1);
-  assert.equal(diff[0].path, "tokens/source/Sémantique/Mode 1.json");
-  assert.deepEqual(diff[0].changes, [
+  // La description est commune aux deux modes ; la valeur n'a changé que dans le premier (Dark Mode)
+  const descriptionChange =
     "Status.status_warning_bg : description modifiée\n" +
-      "dépôt : « " + original + " »\n" +
-      "Figma : « " + warning.description + " »\n" +
-      "premier écart au caractère " + (at + 1) + " : « ’ » (U+2019) → « ' » (U+0027)",
+    "dépôt : « " + original + " »\n" +
+    "Figma : « " + warning.description + " »\n" +
+    "premier écart au caractère " + (at + 1) + " : « ’ » (U+2019) → « ' » (U+0027)";
+  assert.deepEqual(diff.map((d) => d.path), [
+    "tokens/source/Sémantique/Dark Mode.json",
+    "tokens/source/Sémantique/Light Mode.json",
+  ]);
+  assert.deepEqual(diff[0].changes, [
+    descriptionChange,
     "Effect.shadow_print_color : {Background.bg_tertiary} → {Neutral.neutral-800}",
   ]);
+  assert.deepEqual(diff[1].changes, [descriptionChange]);
   const body = lib.prBody(diff, "VYNT");
   assert.match(body, /- Effect\.shadow_print_color : \{Background\.bg_tertiary\} → \{Neutral\.neutral-800\}/);
   assert.match(body, /- Status\.status_warning_bg : description modifiée\n  - dépôt : « /);
@@ -208,7 +214,7 @@ await test("un changement dans Figma apparaît dans le diff de la pull request",
 await test("l'import depuis le dépôt remet la valeur de Figma", async () => {
   const plan = await context.importFiles(repoFiles, false);
   assert.equal(plan.updated.length, 1);
-  assert.equal(plan.updated[0].name, "Sémantique/Mode 1 : Effect/shadow_print_color");
+  assert.equal(plan.updated[0].name, "Sémantique/Dark Mode : Effect/shadow_print_color");
   assert.deepEqual(plan.updated[0].changes, ["valeur : {Neutral.neutral-800} → {Background.bg_tertiary}"]);
 
   await context.importFiles(repoFiles, true);
@@ -226,9 +232,9 @@ await test("une variable absente du dépôt est signalée, jamais supprimée", a
 
 await test("les erreurs du dépôt sont signalées sans bloquer le reste", async () => {
   const broken = { ...repoFiles };
-  const sem = JSON.parse(broken["tokens/source/Sémantique/Mode 1.json"]);
+  const sem = JSON.parse(broken["tokens/source/Sémantique/Dark Mode.json"]);
   sem.Tag.tag_text.value = "{Text.inexistant}";
-  broken["tokens/source/Sémantique/Mode 1.json"] = JSON.stringify(sem, null, 2);
+  broken["tokens/source/Sémantique/Dark Mode.json"] = JSON.stringify(sem, null, 2);
   const plan = await context.importFiles(broken, false);
   assert.equal(plan.errors.length, 1);
   assert.match(plan.errors[0], /tag_text.*alias vers une variable inconnue/);
