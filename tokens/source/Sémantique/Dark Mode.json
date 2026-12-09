@@ -74,6 +74,16 @@
       "value": "{Statut.Error.error-100}",
       "type": "color",
       "description": "Référence dynamique : error-100 (sombre, 13:1 sur bg_secondary), error-800 (clair, 5,92:1). Message d&#39;erreur d&#39;un champ. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "text_accent": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "TEXT_FILL"
+        ]
+      },
+      "value": "{Red.red-100}",
+      "type": "color",
+      "description": "Référence dynamique : red-100 (sombre, 14,01:1 sur bg_secondary), red-700 (clair, 6,24:1 sur bg_secondary, 7,54:1 sur bg_primary). Texte en couleur d'accent : libellé de l'élément de navigation actif ou pressé. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Border": {
