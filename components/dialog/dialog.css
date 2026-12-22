@@ -1,0 +1,348 @@
+/* Fenêtre VYNT UI (Figma : Fenêtre, Fenêtre_fermer, Fenêtre_contenu, Fenêtre_voile).
+   Grande feuille biseautée pour lire un contenu long sans quitter la page : <dialog> modal natif.
+   La barre du haut reste en place, le contenu défile dessous.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-dialog {
+  --_margin: var(--spacing-0);
+  --_bevel: var(--bevel-300);
+
+  position: fixed;
+  inset: var(--_margin);
+  box-sizing: border-box;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* hidden et non clip : la feuille retient ainsi le défilement (overscroll-behavior) */
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+}
+
+.vynt-dialog[open] {
+  display: grid;
+  grid-template: "bar" auto "scroll" minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* Voile : la page reste visible, floutée, sous une trame de points */
+.vynt-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(circle, var(--accent) var(--stroke-border), transparent var(--stroke-default))
+      0 0 / var(--spacing-100) var(--spacing-100),
+    color-mix(in srgb, var(--bg-primary) var(--opacity-surface), transparent);
+  -webkit-backdrop-filter: blur(var(--blur-surface));
+  backdrop-filter: blur(var(--blur-surface));
+}
+
+/* Barre du haut */
+.vynt-dialog__bar {
+  grid-area: bar;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--spacing-200);
+  box-sizing: border-box;
+  min-block-size: var(--spacing-800);
+  padding-inline-start: var(--spacing-300);
+  border-block-end: var(--stroke-border) solid var(--border-subtle);
+}
+
+.vynt-dialog__bar > form {
+  flex: none;
+  display: flex;
+  margin: 0;
+}
+
+.vynt-dialog__path,
+.vynt-dialog__close,
+.vynt-dialog__kicker {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-dialog__path {
+  align-self: center;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Fermer : dans le coin biseauté, sur toute la hauteur de la barre */
+.vynt-dialog__close {
+  --_edge: var(--border-default);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  padding-block: 0;
+  padding-inline: calc(var(--spacing-200) - var(--stroke-border)) var(--spacing-300);
+  border: 0;
+  border-inline-start: var(--stroke-border) solid var(--_edge);
+  border-radius: var(--border-radius-0);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-dialog__close svg {
+  flex: none;
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Trait le long du biseau : un triangle, dont la feuille coupe tout sauf l'épaisseur du trait
+   (e × √2, mesurée sur le bord) */
+.vynt-dialog__close::before {
+  --_cut: calc(var(--_bevel) + var(--stroke-border) * 1.4142);
+
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--_cut);
+  block-size: var(--_cut);
+  background: var(--_edge);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.vynt-dialog__close:hover {
+  --_edge: var(--accent-graphic);
+}
+
+.vynt-dialog__close:hover svg {
+  color: var(--accent-graphic);
+}
+
+/* Focus : cadre intérieur qui suit le biseau, un outline serait coupé par la feuille.
+   Biseau intérieur parallèle au biseau extérieur : b + e × (√2 - 1) */
+.vynt-dialog__close:focus-visible,
+.vynt-dialog__scroll:focus-visible {
+  outline: none;
+}
+
+.vynt-dialog__close:focus-visible::after,
+.vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+  --_frame: var(--stroke-focus);
+  --_inner: calc(var(--_bevel) + var(--_frame) * 0.4142);
+
+  content: "";
+  background: var(--border-focus);
+  pointer-events: none;
+}
+
+.vynt-dialog__close:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_inner)) var(--_frame),
+    calc(100% - var(--_frame)) var(--_inner),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_frame)),
+    var(--_frame) var(--_frame)
+  );
+}
+
+.vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+  grid-area: scroll;
+  z-index: 1;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel)),
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_frame)) var(--_frame),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_inner) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_inner)),
+    var(--_frame) var(--_frame)
+  );
+}
+
+/* Zone de lecture */
+.vynt-dialog__scroll {
+  grid-area: scroll;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+.vynt-dialog__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+  box-sizing: border-box;
+  max-inline-size: calc(var(--grid-max-width) + var(--grid-margin-desktop) * 2);
+  margin-inline: auto;
+  padding: var(--spacing-600) var(--grid-margin-mobile) var(--spacing-800);
+}
+
+.vynt-dialog__kicker,
+.vynt-dialog__title,
+.vynt-dialog__intro {
+  margin: 0;
+}
+
+.vynt-dialog__kicker {
+  color: var(--text-accent);
+}
+
+.vynt-dialog__title {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-h2);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.vynt-dialog__intro {
+  max-inline-size: var(--text-max-width);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+}
+
+.vynt-dialog__text {
+  max-inline-size: var(--text-max-width);
+}
+
+.vynt-dialog__text > * {
+  margin-block: 0;
+}
+
+.vynt-dialog__text > * + * {
+  margin-block-start: var(--spacing-200);
+}
+
+@media (width >= 768px) {
+  .vynt-dialog {
+    --_margin: var(--spacing-300);
+    --_bevel: var(--bevel-600);
+  }
+
+  .vynt-dialog__close {
+    padding-inline-end: var(--spacing-500);
+  }
+
+  /* Plus large que le biseau : il ne coupe jamais le texte qui défile */
+  .vynt-dialog__content {
+    padding-inline: var(--grid-margin-desktop);
+  }
+
+  .vynt-dialog__title {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-h1);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+}
+
+/* Ouverture et fermeture : fondu, et la feuille monte. Mouvement réduit : fondu court, sans montée.
+   Sans prise en charge de overlay (Firefox, Safari), la fermeture est immédiate. */
+.vynt-dialog,
+.vynt-dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+.vynt-dialog[open],
+.vynt-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .vynt-dialog[open],
+  .vynt-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-dialog,
+  .vynt-dialog::backdrop {
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vynt-dialog {
+    translate: 0 var(--spacing-600);
+  }
+
+  .vynt-dialog[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .vynt-dialog[open] {
+      translate: 0 var(--spacing-600);
+    }
+  }
+
+  .vynt-dialog__close svg {
+    transition: rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vynt-dialog__close:hover svg {
+    rotate: 90deg;
+  }
+}
+
+/* Contraste élevé (Windows) : bord et focus aux couleurs du système, sans biseau */
+@media (forced-colors: active) {
+  .vynt-dialog {
+    border: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-dialog__close::before,
+  .vynt-dialog__close:focus-visible::after,
+  .vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+    display: none;
+  }
+  .vynt-dialog__close:focus-visible,
+  .vynt-dialog__scroll:focus-visible {
+    outline: var(--stroke-focus) solid Highlight;
+    outline-offset: calc(var(--stroke-focus) * -1);
+  }
+}

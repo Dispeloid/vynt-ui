@@ -1,0 +1,166 @@
+/* Avis VYNT UI (Figma : Avis et Pouce). Une question, deux pouces : un seul choix possible.
+   Chaque pouce est un bouton radio natif, invisible, qui couvre toute la case.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-feedback {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-200);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+}
+
+/* La légende n'est pas dans la grille du fieldset : son écart est dans son padding */
+.vynt-feedback__question {
+  padding: 0 0 var(--spacing-200);
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-h4);
+}
+
+.vynt-feedback__choices {
+  display: flex;
+  gap: var(--spacing-150);
+}
+
+/* Trois couches découpées à la même forme : le trait (la case), l'interligne (::before)
+   et le fond (::after). Un outline serait coupé par le biseau. */
+.vynt-feedback__choice {
+  --_bevel: var(--bevel-100);
+  --_line: var(--border-default);
+  --_line-width: var(--stroke-border);
+  --_gap: var(--bg-primary);
+  --_gap-width: var(--spacing-0);
+  --_fill: var(--bg-primary);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: var(--spacing-600);
+  block-size: var(--spacing-600);
+  background: var(--_line);
+  color: var(--text-primary);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-feedback__choice::before,
+.vynt-feedback__choice::after {
+  /* Biseau intérieur parallèle au biseau extérieur : b - e × (2 - √2) */
+  --_inner: calc(var(--_bevel) - var(--_inset) * 0.5858);
+
+  content: "";
+  position: absolute;
+  inset: var(--_inset);
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_inner)) 0,
+    100% var(--_inner),
+    100% 100%,
+    var(--_inner) 100%,
+    0 calc(100% - var(--_inner))
+  );
+}
+
+.vynt-feedback__choice::before {
+  --_inset: var(--_line-width);
+  background: var(--_gap);
+}
+
+.vynt-feedback__choice::after {
+  --_inset: calc(var(--_line-width) + var(--_gap-width));
+  background: var(--_fill);
+}
+
+.vynt-feedback__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vynt-feedback__choice svg {
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Nom du choix : lu par les lecteurs d'écran, le pouce le montre à l'écran */
+.vynt-feedback__name {
+  position: absolute;
+  inline-size: var(--stroke-border);
+  block-size: var(--stroke-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vynt-feedback__choice:hover {
+  --_line: var(--accent-graphic);
+  color: var(--accent-graphic);
+}
+
+.vynt-feedback__choice:has(:checked) {
+  --_line: var(--accent-graphic);
+  --_gap: var(--accent);
+  --_fill: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.vynt-feedback__choice:has(:focus-visible) {
+  --_line: var(--border-focus);
+  --_line-width: var(--stroke-focus);
+}
+
+/* Choisi et focus : un filet du fond détache l'anneau du rouge */
+.vynt-feedback__choice:has(:checked:focus-visible) {
+  --_gap: var(--bg-primary);
+  --_gap-width: var(--stroke-focus);
+}
+
+.vynt-feedback__error {
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-size-body-small);
+  line-height: var(--line-height-body-small);
+}
+
+/* Contraste élevé (Windows) : traits et choix aux couleurs du système, sans biseau */
+@media (forced-colors: active) {
+  .vynt-feedback__choice {
+    border: var(--stroke-border) solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    clip-path: none;
+  }
+  .vynt-feedback__choice::before,
+  .vynt-feedback__choice::after {
+    display: none;
+  }
+  .vynt-feedback__choice:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .vynt-feedback__choice:has(:focus-visible) {
+    outline: var(--stroke-focus) solid CanvasText;
+    outline-offset: var(--stroke-focus);
+  }
+}
