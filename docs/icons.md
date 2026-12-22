@@ -7,7 +7,7 @@ Règles complètes dans le skill `lyes-icons` (SKILL.md et references/inventaire
 - Grille de 24 px, tailles 16, 20 et 24 px
 - Trait de 1,5 px, extrémités plates
 - Angles droits ; coin biseauté à 45° seulement quand l'icône le prévoit
-- Couleur au repos : `--text-primary`. Au survol : `--accent`, sur l'icône concernée seulement.
+- Couleur au repos : `--text-primary`. Au survol : `--accent-graphic`, sur l'icône concernée seulement.
 - Nommage : `icon_<Nom>` dans Figma (`icon_Pièce jointe`), un composant par icône, une variante par taille. Fichier : nom en minuscules, sans accent, espaces en `_` (`icon_piece_jointe.svg`)
 - Aucun effet riso, texture, dégradé ni ombre sur le glyphe
 - Logos de marque (GitHub, LinkedIn) : tracé officiel, jamais redessiné. Dans `logos/`, pas dans `icons/`

@@ -76,5 +76,17 @@
     "fg": "text-accent",
     "bg": "bg-primary",
     "min": 4.5
+  },
+  {
+    "name": "Repères et icônes au survol sur fond principal",
+    "fg": "accent-graphic",
+    "bg": "bg-primary",
+    "min": 3
+  },
+  {
+    "name": "Repères et icônes au survol sur fond secondaire",
+    "fg": "accent-graphic",
+    "bg": "bg-secondary",
+    "min": 3
   }
 ]

@@ -42,7 +42,7 @@ Aucune dépendance. Node 22 ou plus récent ; la CI teste avec Node 24.
 Installer une version figée, depuis son tag :
 
 ```bash
-npm install --save-dev github:Dispeloid/vynt-ui#v0.5.0
+npm install --save-dev github:Dispeloid/vynt-ui#v0.5.1
 ```
 
 Puis, dans le `package.json` du projet :
@@ -64,9 +64,9 @@ Puis, dans le `package.json` du projet :
 Sans installation, `tokens.css`, `components.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
 
 ```bash
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/tokens.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/components.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/sprite-24.svg
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.1/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.1/components.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.1/sprite-24.svg
 ```
 
 ## Lint
@@ -88,8 +88,8 @@ Codes de sortie : `0` conforme, `1` problèmes trouvés, `2` chemin introuvable 
 2. Créer le tag et le pousser :
    ```bash
    git checkout main && git pull
-   git tag v0.5.0
-   git push origin v0.5.0
+   git tag v0.5.1
+   git push origin v0.5.1
    ```
 3. La CI refuse un tag différent de `version`, relance les tests, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
 

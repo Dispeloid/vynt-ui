@@ -52,13 +52,13 @@
 }
 
 .vynt-nav-item:hover {
-  --_mark: var(--accent);
+  --_mark: var(--accent-graphic);
 }
 
 /* Actif : page ou section affichée. Traits de 2 px, sur le même axe que ceux de 1 px : décalés de 1 px.
    :where garde la spécificité basse, pour que Pressé et Focus passent devant. */
 .vynt-nav-item:where([aria-current]:not([aria-current="false"])) {
-  --_mark: var(--accent);
+  --_mark: var(--accent-graphic);
   --_offset: calc(var(--spacing-50) - var(--stroke-border));
   --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="21.7071" fill="none" stroke="black" stroke-width="2"><path d="M0.707107 0.707107L6.70711 6.70711V21.7071"/></svg>');
   --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="20.7071" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14L7 20"/></svg>');
@@ -67,7 +67,7 @@
 
 /* Pressé : repères rentrés vers le libellé. */
 .vynt-nav-item:active {
-  --_mark: var(--accent);
+  --_mark: var(--accent-graphic);
   --_offset: calc(var(--spacing-75) - var(--stroke-border));
   --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="20" fill="none" stroke="black" stroke-width="2"><path d="M0 1H4L8 5V20"/></svg>');
   --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="5.70711" height="18.7072" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14.0001L5 18.0001"/></svg>');
