@@ -11,7 +11,7 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 - `tokens/dist/tokens.css` : variables CSS générées à partir de l'export
 - `lint/` : vérification qui refuse les couleurs et les tailles écrites en dur
 - `icons/` : SVG des icônes, exportés de Figma
-- `logos/` : logos de la Logothèque Figma en SVG (voir son README)
+- `logos/` : logos de la Logothèque Figma et marques GitHub et LinkedIn, en SVG (voir son README)
 - `components/` : composants en HTML et CSS, sans framework, un dossier par composant (CSS, README avec le HTML attendu et l'accessibilité, démonstration)
 - `docs/` : règles d'usage des tokens et des icônes
 - `examples/` : exemples conformes
@@ -41,7 +41,7 @@ Aucune dépendance : Node 22 suffit.
 Installer une version figée, depuis son tag :
 
 ```bash
-npm install --save-dev github:Dispeloid/vynt-ui#v0.4.1
+npm install --save-dev github:Dispeloid/vynt-ui#v0.5.0
 ```
 
 Puis, dans le `package.json` du projet :
@@ -63,23 +63,23 @@ Puis, dans le `package.json` du projet :
 Sans installation, `tokens.css`, `components.css` et les sprites d'icônes (`sprite-16.svg`, `sprite-20.svg`, `sprite-24.svg`) sont aussi joints à chaque release :
 
 ```bash
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/tokens.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/components.css
-curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.4.1/sprite-24.svg
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/tokens.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/components.css
+curl -LO https://github.com/Dispeloid/vynt-ui/releases/download/v0.5.0/sprite-24.svg
 ```
 
 ## Lint
 
 | Fichier | Ce qui est vérifié | Refus |
 |---|---|---|
-| `.css` | tout le fichier | couleur hexadécimale, taille en `px`, primitive |
-| `.astro`, `.html` | `<style>`, `style="…"`, `style={…}`, `define:vars={…}` | couleur hexadécimale, taille en `px`, primitive |
+| `.css` | tout le fichier | couleur hexadécimale, taille en `px`, primitive, `@property --_…` |
+| `.astro`, `.html` | `<style>`, `style="…"`, `style={…}`, `define:vars={…}` | couleur hexadécimale, taille en `px`, primitive, `@property --_…` |
 | `.astro`, `.html` | en-tête `---`, `<script>` | couleur hexadécimale, primitive |
 | `.js`, `.mjs`, `.ts`, `.tsx` | tout le fichier | couleur hexadécimale, primitive |
 
 Les pixels restent permis en JavaScript (valeurs d'animation). Exceptions : voir `docs/tokens.md`.
 
-Codes de sortie : `0` conforme, `1` valeurs en dur trouvées, `2` chemin introuvable ou aucun fichier à vérifier.
+Codes de sortie : `0` conforme, `1` problèmes trouvés, `2` chemin introuvable ou aucun fichier à vérifier.
 
 ## Publier une version
 
@@ -87,8 +87,8 @@ Codes de sortie : `0` conforme, `1` valeurs en dur trouvées, `2` chemin introuv
 2. Créer le tag et le pousser :
    ```bash
    git checkout main && git pull
-   git tag v0.4.1
-   git push origin v0.4.1
+   git tag v0.5.0
+   git push origin v0.5.0
    ```
 3. La CI relance `npm test`, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
 

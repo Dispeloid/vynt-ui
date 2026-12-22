@@ -1,0 +1,124 @@
+/* Élément de navigation VYNT UI (Figma : UI / Élément de navigation cyberpunk).
+   Au repos : le libellé seul. Aux autres états, deux repères : coin haut droit et coin bas gauche.
+   Tracés Figma utilisés comme masques, à leur taille : étirés, les traits tombent entre deux pixels.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-nav-item {
+  --_mark: transparent;
+  /* Traits de 1 px (survol, désactivé) */
+  --_offset: var(--spacing-50);
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="6.85355" height="21.3536" fill="none" stroke="black"><path d="M0.353553 0.353553L6.35355 6.35355V21.3536"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="6.85355" height="20.3536" fill="none" stroke="black"><path d="M0.5 0V14L6.5 20"/></svg>');
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* Minimums et non tailles fixes : l'élément grandit avec le texte. */
+  min-inline-size: calc(var(--spacing-800) + var(--spacing-500));
+  min-block-size: var(--target-min);
+  padding: var(--spacing-100) var(--spacing-200);
+  color: var(--text-primary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-code-small);
+  text-decoration: none;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-nav-item::before,
+.vynt-nav-item::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-300);
+  background: var(--_mark);
+  pointer-events: none;
+}
+
+.vynt-nav-item::before {
+  inset-block-start: var(--_offset);
+  inset-inline-end: var(--_offset);
+  mask: var(--_mark-top) right top / auto no-repeat;
+}
+
+.vynt-nav-item::after {
+  inset-block-end: var(--_offset);
+  inset-inline-start: var(--_offset);
+  mask: var(--_mark-bottom) left bottom / auto no-repeat;
+}
+
+.vynt-nav-item:hover {
+  --_mark: var(--accent);
+}
+
+/* Actif : page ou section affichée. Traits de 2 px, sur le même axe que ceux de 1 px : décalés de 1 px.
+   :where garde la spécificité basse, pour que Pressé et Focus passent devant. */
+.vynt-nav-item:where([aria-current]:not([aria-current="false"])) {
+  --_mark: var(--accent);
+  --_offset: calc(var(--spacing-50) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="21.7071" fill="none" stroke="black" stroke-width="2"><path d="M0.707107 0.707107L6.70711 6.70711V21.7071"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="20.7071" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14L7 20"/></svg>');
+  color: var(--text-accent);
+}
+
+/* Pressé : repères rentrés vers le libellé. */
+.vynt-nav-item:active {
+  --_mark: var(--accent);
+  --_offset: calc(var(--spacing-75) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="20" fill="none" stroke="black" stroke-width="2"><path d="M0 1H4L8 5V20"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="5.70711" height="18.7072" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14.0001L5 18.0001"/></svg>');
+  color: var(--text-accent);
+}
+
+/* Focus clavier : repères en pointillés. */
+.vynt-nav-item:focus-visible {
+  --_mark: var(--border-focus);
+  --_offset: calc(var(--spacing-50) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="black" stroke-width="2"><path d="M0 1H0.875M14 15V14.125M2.625 1H4.375M6.125 1H7L7.875 1.875M9.625 3.625L11.375 5.375M13.125 7.125L14 8V8.875M14 10.625V12.375"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="black" stroke-width="2"><path d="M1 0V0.875M15 14H14.125M1 2.625V4.375M1 6.125V7L1.875 7.875M3.625 9.625L5.375 11.375M7.125 13.125L8 14H8.875M10.625 14H12.375"/></svg>');
+  outline: none;
+}
+
+/* Désactivé : libellé grisé, petits repères. */
+.vynt-nav-item[aria-disabled="true"] {
+  --_mark: var(--text-primary);
+  --_offset: var(--spacing-50);
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="none" stroke="black"><path d="M0 0.5H4L8 4.5V8.5"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="none" stroke="black"><path d="M0.5 0V4L4.5 8H8.5"/></svg>');
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Fondu entre les états (Figma : Dissolve, 80 ms). */
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-nav-item,
+  .vynt-nav-item::before,
+  .vynt-nav-item::after {
+    transition: color 0.08s ease-out, background-color 0.08s ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : repères aux couleurs du système, vrai contour au focus. */
+@media (forced-colors: active) {
+  .vynt-nav-item::before,
+  .vynt-nav-item::after {
+    forced-color-adjust: none;
+  }
+  .vynt-nav-item:hover,
+  .vynt-nav-item:active,
+  .vynt-nav-item:where([aria-current]:not([aria-current="false"])) {
+    --_mark: LinkText;
+  }
+  .vynt-nav-item:focus-visible {
+    --_mark: transparent;
+    outline: var(--stroke-focus) solid Highlight;
+  }
+  .vynt-nav-item[aria-disabled="true"] {
+    --_mark: GrayText;
+    color: GrayText;
+  }
+}

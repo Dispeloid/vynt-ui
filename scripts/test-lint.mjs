@@ -13,13 +13,14 @@ const lint = join(root, "lint", "lint-tokens.mjs");
 
 function run(args, cwd = root) {
   const r = spawnSync(process.execPath, [lint, ...args], { cwd, encoding: "utf8" });
-  const lines = r.stderr.split(/\r?\n/).filter((l) => l && !/valeur\(s\) en dur/.test(l));
+  const lines = r.stderr.split(/\r?\n/).filter((l) => l && !/problème\(s\) détecté/.test(l));
   return { code: r.status, lines, stdout: r.stdout, stderr: r.stderr };
 }
 
 const HEX = "couleur en dur : utilise une variable var(--…)";
 const PX = "taille en dur : utilise une variable d'espacement, de rayon ou de typographie";
 const PRIM = "primitive utilisée dans un composant : utilise la sémantique correspondante (ex. --accent)";
+const PROP = "nom générique enregistré pour toute la page : préfixe-le par le composant (ex. --site-header-chamfer)";
 
 let passed = 0;
 function test(name, fn) {
@@ -58,6 +59,12 @@ test(".css : les trois refus, comme avant", () => {
     `lint/fixtures/invalid.css:4 : 16px : ${PX}`,
     `lint/fixtures/invalid.css:4 : 24px : ${PX}`,
   ]);
+});
+
+test("@property : nom générique --_… refusé, nom préfixé permis", () => {
+  const r = run(["lint/fixtures/property/invalid.css"]);
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.lines, [`lint/fixtures/property/invalid.css:3 : @property --_chamfer : ${PROP}`]);
 });
 
 test("les exemples conformes passent (.css, .astro, .js)", () => {

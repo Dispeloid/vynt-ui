@@ -32,22 +32,29 @@ function flatten(node, prefix = "", out = {}) {
 }
 
 // Unité d'un nombre, d'après le nom du token. Par défaut : px (espacements, rayons, tailles, traits).
-const UNITLESS = /^(line_height|font_weight|opacity|grid_columns)_/; // ratios, graisses et nombres de colonnes : sans unité
+const UNITLESS = /^(line_height|font_weight|grid_columns)_/; // ratios, graisses et nombres de colonnes : sans unité
+const PERCENT = /^opacity_/; // opacité : en %, comme dans Figma. Valable dans opacity et dans color-mix()
 const EM = /^letter_spacing_/; // espacement des lettres : en em (-1 % dans Figma = -0.01em)
 
 // Police de secours ajoutée après chaque famille, le temps que la police se charge
 const FONT_FALLBACK = { font_family_heading: "serif", font_family_code: "monospace" };
+// Polices dont la version variable auto-hébergée (Fontsource) porte un autre nom : placé en premier
+const FONT_VARIABLE = { Fraunces: "Fraunces Variable" };
 
 // Valeur brute : hex, nombre, texte ou alias "{Groupe.nom}"
 function normalize(v, key) {
   if (v && typeof v === "object" && "hex" in v) return v.hex.toUpperCase();
   if (typeof v === "number") {
     if (UNITLESS.test(key)) return String(v);
+    if (PERCENT.test(key)) return `${v}%`;
     if (EM.test(key)) return `${v}em`;
     return `${v}px`;
   }
   if (typeof v === "string" && v.startsWith("#")) return v.toUpperCase();
-  if (key.startsWith("font_family_")) return `"${v}", ${FONT_FALLBACK[key] || "sans-serif"}`;
+  if (key.startsWith("font_family_")) {
+    const names = FONT_VARIABLE[v] ? [FONT_VARIABLE[v], v] : [v];
+    return `${names.map((n) => `"${n}"`).join(", ")}, ${FONT_FALLBACK[key] || "sans-serif"}`;
+  }
   return String(v);
 }
 
