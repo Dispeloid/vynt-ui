@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Refuse les valeurs en dur (couleurs hexadécimales, pixels, primitives) dans le code qui consomme VYNT UI.
+// Refuse les valeurs en dur (couleurs hexadécimales, pixels, primitives) et les @property au nom générique
+// dans le code qui consomme VYNT UI.
 // Usage : node lint/lint-tokens.mjs [dossier ou fichier...]
 //   Les chemins sont lus depuis le dossier courant. Sans argument : examples/, icons/ et components/ de vynt-ui.
-//   Codes de sortie : 0 conforme, 1 valeurs en dur trouvées, 2 erreur d'usage (chemin introuvable, aucun fichier).
+//   Codes de sortie : 0 conforme, 1 problèmes trouvés, 2 erreur d'usage (chemin introuvable, aucun fichier).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, relative, resolve, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,9 +32,14 @@ const RULES = {
     re: /var\(--(red|neutral|ambiance|error|warning|info|success)-[\w-]+\)/g,
     msg: "primitive utilisée dans un composant : utilise la sémantique correspondante (ex. --accent)",
   },
+  // Un @property vaut pour toute la page : --_nom est réservé aux variables locales des composants
+  property: {
+    re: /@property\s+--_[\w-]*/g,
+    msg: "nom générique enregistré pour toute la page : préfixe-le par le composant (ex. --site-header-chamfer)",
+  },
 };
-// CSS : les trois refus. JS et TS : pas de refus des pixels (valeurs d'animation GSAP, calculs de mise en page).
-const RULESETS = { css: ["hex", "px", "primitive"], js: ["hex", "primitive"] };
+// CSS : tous les refus. JS et TS : pas de refus des pixels (valeurs d'animation GSAP, calculs de mise en page).
+const RULESETS = { css: ["hex", "px", "primitive", "property"], js: ["hex", "primitive"] };
 
 function fail(message) {
   console.error(message);
@@ -161,7 +167,7 @@ if (!files.length) {
 const problems = files.flatMap(lintFile);
 if (problems.length) {
   problems.forEach((p) => console.error(p));
-  console.error(`\n${problems.length} valeur(s) en dur détectée(s).`);
+  console.error(`\n${problems.length} problème(s) détecté(s).`);
   process.exit(1);
 }
 console.log(`Lint OK : ${files.length} fichier(s) vérifié(s).`);

@@ -19,6 +19,21 @@ Monochrome : Figma a une version sombre (`neutral-50`) et une version claire (`n
 
 Pixel art : Figma propose ×1, ×2 et ×3, c'est le même dessin. Le SVG s'agrandit sans perte : afficher à 36, 72 ou 108 px de large. `shape-rendering="crispEdges"` garde des pixels nets.
 
+## Marques tierces
+
+| Fichier | Marque |
+|---|---|
+| `marque_github.svg` | GitHub |
+| `marque_linkedin.svg` | LinkedIn (« in » seul) |
+
+Tracés de [Simple Icons](https://simpleicons.org) (CC0), jamais redessinés. 24 × 24, une seule couleur, celle du texte (`currentColor`). Les marques restent à leurs propriétaires : les utiliser seulement pour un lien vers le profil correspondant.
+
+```html
+<a href="https://github.com/…" aria-label="GitHub">
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">…</svg>
+</a>
+```
+
 ## HTML
 
 Logo qui ramène à l'accueil : le lien porte le nom, l'image est décorative.

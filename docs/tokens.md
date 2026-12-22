@@ -38,6 +38,17 @@ Les sémantiques ont deux thèmes, un par mode de la collection Sémantique dans
 
 - `--spacing-0` à `--spacing-800`
 - `--border-radius-0` à `--border-radius-500`
+- `--bevel-100`, `150`, `300`, `400`, `600` : biseau à 45°, coins haut droit et bas gauche. Même valeur que l'espacement du même numéro : 8 (petits éléments), 12 (boutons, header décollé), 24 (cartes), 32 (panneaux), 48 (fenêtres)
+- `--target-min` : 44 px, cible tactile minimale. À utiliser en `min-block-size` et `min-inline-size`
+
+## Surfaces translucides
+
+Pour une surface posée sur le contenu, comme le header décollé :
+
+```css
+background: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), transparent);
+backdrop-filter: blur(var(--blur-surface));
+```
 
 ## Typographie
 
@@ -54,8 +65,8 @@ Les sémantiques ont deux thèmes, un par mode de la collection Sémantique dans
 | code small | `font-family-code` | `font-size-label` | `font-weight-regular` | `line-height-code-small` | |
 | HUD | `font-family-hud` | `font-size-body-small` | `font-weight-semibold` | `line-height-hud` | `letter-spacing-hud` |
 
-- Interlignes et graisses sans unité, espacement des lettres en `em`.
-- Chaque police est suivie d'une police de secours générique (`serif`, `sans-serif` ou `monospace`).
+- Interlignes et graisses sans unité, espacement des lettres en `em`, opacités en `%` (valables dans `opacity` et `color-mix()`).
+- Chaque police est suivie d'une police de secours générique (`serif`, `sans-serif` ou `monospace`). Pour Fraunces, `"Fraunces Variable"` passe en premier : c'est le nom de la version variable auto-hébergée.
 - Les fichiers de police ne sont pas fournis : le projet qui consomme les tokens les héberge.
 
 ## Règles
@@ -64,6 +75,7 @@ Les sémantiques ont deux thèmes, un par mode de la collection Sémantique dans
 2. Le rouge de marque passe uniquement par `--accent` et ses dérivés.
 3. Pas de dégradé, pas d'effet de texture sur l'interface.
 4. Les tokens de statut ne servent qu'aux messages d'état : les retours du formulaire de contact du portfolio et les résultats d'audit de VYNT Acces (erreur détectée, à vérifier, aucune erreur). Jamais pour décorer, et toujours doublés par un texte : la couleur seule ne porte pas l'information (RGAA 3.1). Décidé le 03/12/2026 ; tout autre usage demande une nouvelle décision.
+5. Pas de `@property` sur un nom générique (`--_…`). Un `@property` vaut pour toute la page, et `--_nom` est réservé aux variables locales des composants : enregistrer `--_chamfer` casse le biseau de `.vynt-button`. Préfixer par le composant : `--site-header-chamfer`. Le lint le refuse.
 
 ## Exceptions
 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : header</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../nav/nav.css">
+<link rel="stylesheet" href="header.css">
+<style>
+  html { scroll-padding-block-start: calc(var(--spacing-800) + var(--spacing-300)); }
+  body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  p { color: var(--text-secondary); }
+  main { padding: var(--spacing-500) var(--spacing-300); }
+  section { min-block-size: 80vh; }
+</style>
+</head>
+<body>
+<header class="vynt-header">
+  <div class="vynt-header__bar">
+    <a class="vynt-header__signature" href="#">
+      <svg class="vynt-header__symbol" viewBox="0 0 64 64" role="img" aria-label="Lyes Ouahrani">
+        <path d="M42.7331 42.7332V26.3344L37.6656 21.2669H21.2669V8.00003H43.161L56 20.8391V42.7332H42.7331Z" fill="#B01E28"/>
+        <path d="M21.2669 21.2668V37.6656L26.3344 42.7331H42.7331V56H20.839L8 43.1609V21.2668H21.2669Z" fill="currentColor"/>
+        <path d="M8 8H21.2669V21.2669H8ZM42.7332 42.7332H56V56H42.7332Z" fill="#C93542"/>
+      </svg>
+      <span>Portfolio/<span class="vynt-header__signature-accent">2027</span></span>
+    </a>
+
+    <nav class="vynt-header__nav" aria-label="Navigation principale">
+      <button class="vynt-header__button vynt-header__menu-only" type="button" popovertarget="menu" aria-label="Menu">
+        <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_menu"/></svg>
+      </button>
+      <ul class="vynt-header__list" id="menu" popover>
+        <li><a class="vynt-nav-item" href="#projets" aria-current="true">Projets</a></li>
+        <li><a class="vynt-nav-item" href="#a-propos">À propos</a></li>
+        <li><a class="vynt-nav-item" href="#contact">Contact</a></li>
+        <li class="vynt-header__menu-only">
+          <button class="vynt-header__button" type="button" data-theme-toggle aria-label="Passer au thème clair">
+            <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_soleil"/></svg>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <button class="vynt-header__button vynt-header__wide-only" type="button" data-theme-toggle aria-label="Passer au thème clair">
+      <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_soleil"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section id="projets"><h1>Projets</h1><p>Défile : la barre se décolle du bord. Sous 768 px, les liens passent dans le menu.</p></section>
+  <section id="a-propos"><h1>À propos</h1><p>La bascule change le thème de la page.</p></section>
+  <section id="contact"><h1>Contact</h1><p>L'en-tête garde sa hauteur : rien ne bouge sous lui.</p></section>
+</main>
+<script type="module">
+const header = document.querySelector(".vynt-header");
+const menu = header.querySelector("[popover]");
+const closeMenu = () => menu.matches(":popover-open") && menu.hidePopover();
+
+if (!CSS.supports("container-type: scroll-state")) {
+  const update = () => header.classList.toggle("vynt-header--stuck", scrollY > 0);
+  addEventListener("scroll", update, { passive: true });
+  update();
+}
+matchMedia("(min-width: 768px)").addEventListener("change", closeMenu); // passage en ligne
+menu.addEventListener("click", (event) => event.target.closest("a") && closeMenu()); // ancres de la page
+
+const toggles = header.querySelectorAll("[data-theme-toggle]");
+for (const toggle of toggles) {
+  toggle.addEventListener("click", () => {
+    const root = document.documentElement;
+    const light = root.dataset.theme !== "light";
+    root.dataset.theme = light ? "light" : "dark";
+    for (const t of toggles) {
+      t.setAttribute("aria-label", light ? "Passer au thème sombre" : "Passer au thème clair");
+      t.querySelector("use").setAttribute("href", "../../icons/dist/sprite-24.svg#" + (light ? "icon_lune" : "icon_soleil"));
+    }
+  });
+}
+</script>
+</body>
+</html>

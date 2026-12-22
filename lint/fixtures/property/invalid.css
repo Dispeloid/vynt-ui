@@ -1,0 +1,14 @@
+/* Un @property vaut pour toute la page : --_chamfer écraserait celui de .vynt-button. */
+/* Refusé : */
+@property --_chamfer {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Permis : le nom porte celui du composant. */
+@property --site-header-chamfer {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}

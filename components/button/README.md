@@ -52,7 +52,7 @@ Désactivé :
 
 Le contour est intérieur, comme dans Figma : il ne change pas la taille du bouton.
 
-Taille (les deux variantes) : `--button-height` et `--button-min-width` sont des minimums. Le bouton grandit si le texte grandit (zoom, libellé long). Biseau : `--spacing-150`.
+Taille (les deux variantes) : `--button-height` et `--button-min-width` sont des minimums. Le bouton grandit si le texte grandit (zoom, libellé long). Biseau : `--bevel-150`.
 
 ## Accessibilité
 

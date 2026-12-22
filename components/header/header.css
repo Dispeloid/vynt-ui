@@ -1,0 +1,261 @@
+/* Header VYNT UI (Figma : Header et Header_menu). Les liens sont des .vynt-nav-item (components/nav/).
+   Au repos : barre pleine largeur. Dès qu'on défile : barre décollée du bord, à la largeur du contenu,
+   biseautée, sur un fond translucide. L'en-tête garde sa hauteur, rien ne bouge sous lui.
+   Une seule liste de liens : menu (popover) sur petit écran, en ligne à partir de 768 px.
+   Points de rupture écrits en dur : une variable CSS ne fonctionne pas dans @media.
+   HTML, script et accessibilité : voir README.md. */
+
+/* Nom propre au composant : un @property vaut pour toute la page. Permet d'animer le biseau. */
+@property --vynt-header-chamfer {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.vynt-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flow-root; /* la marge de la barre décollée reste dans l'en-tête */
+  block-size: var(--spacing-800);
+  container: vynt-header / scroll-state;
+  anchor-scope: --vynt-header-bar;
+}
+
+.vynt-header__bar {
+  --_margin: var(--grid-margin-mobile);
+  --_padding: var(--spacing-300);
+  --_padding-stuck: var(--spacing-200);
+
+  anchor-name: --vynt-header-bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: var(--spacing-800);
+  margin-inline: auto;
+  padding: var(--spacing-100) var(--_padding);
+  background-color: var(--bg-primary);
+  border-block-end: var(--stroke-border) solid var(--border-subtle);
+  /* Biseau haut droit et bas gauche, nul au repos. */
+  --vynt-header-chamfer: var(--spacing-0);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--vynt-header-chamfer)) 0,
+    100% var(--vynt-header-chamfer),
+    100% 100%,
+    var(--vynt-header-chamfer) 100%,
+    0 calc(100% - var(--vynt-header-chamfer))
+  );
+}
+
+/* Barre décollée. Même bloc deux fois : une requête de conteneur ne se combine pas avec une classe. */
+@container vynt-header scroll-state(stuck: top) {
+  .vynt-header__bar {
+    inline-size: calc(100% - 2 * var(--_margin));
+    max-inline-size: var(--grid-max-width);
+    min-block-size: var(--spacing-600);
+    margin-block-start: var(--spacing-300);
+    padding: var(--spacing-0) var(--_padding-stuck);
+    background-color: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), transparent);
+    border-block-end: 0;
+    -webkit-backdrop-filter: blur(var(--blur-surface));
+    backdrop-filter: blur(var(--blur-surface));
+    --vynt-header-chamfer: var(--bevel-150);
+  }
+}
+
+/* Navigateurs sans requête scroll-state : classe posée par le script (README). */
+.vynt-header--stuck .vynt-header__bar {
+  inline-size: calc(100% - 2 * var(--_margin));
+  max-inline-size: var(--grid-max-width);
+  min-block-size: var(--spacing-600);
+  margin-block-start: var(--spacing-300);
+  padding: var(--spacing-0) var(--_padding-stuck);
+  background-color: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), transparent);
+  border-block-end: 0;
+  -webkit-backdrop-filter: blur(var(--blur-surface));
+  backdrop-filter: blur(var(--blur-surface));
+  --vynt-header-chamfer: var(--bevel-150);
+}
+
+.vynt-header__bar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Signature : symbole et nom. Le tracé clair du symbole est en currentColor : il suit le thème. */
+.vynt-header__signature {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-150);
+  box-sizing: border-box;
+  min-block-size: var(--target-min);
+  padding: var(--spacing-50);
+  color: var(--text-primary);
+  font-family: var(--font-family-hud);
+  /* 20 px dès que la place le permet, jusqu'à 14 px à 320 px de large : la signature et le menu
+     tiennent sur une ligne. 0.097 : taille de police pour 1 px de « Portfolio/2027 ». */
+  font-size: clamp(
+    var(--font-size-body-small),
+    calc((100vw - 2 * var(--spacing-800) - var(--spacing-600)) * 0.097),
+    var(--font-size-h4)
+  );
+  font-weight: var(--font-weight-extrabold);
+  line-height: var(--line-height-hud);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.vynt-header__symbol {
+  flex: none;
+  inline-size: var(--spacing-400);
+  block-size: var(--spacing-400);
+}
+
+.vynt-header__signature-accent {
+  color: var(--accent);
+}
+
+/* Bouton à icône : menu, bascule du thème. */
+.vynt-header__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-0);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-header__button:hover {
+  color: var(--accent);
+}
+
+.vynt-header__button svg {
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Contour intérieur : à l'extérieur, le biseau de la barre le couperait. */
+.vynt-header__signature:focus-visible,
+.vynt-header__button:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--stroke-focus));
+}
+
+/* Menu (petit écran) : popover sous la barre, aligné sur la marge de la grille. */
+.vynt-header__list {
+  position: fixed;
+  inset: auto;
+  /* Repli sans anchor() : sous la barre décollée, la plus basse des deux positions. */
+  inset-block-start: calc(var(--spacing-300) + var(--spacing-600));
+  inset-block-start: anchor(--vynt-header-bar bottom);
+  inset-inline-end: var(--grid-margin-mobile);
+  box-sizing: border-box;
+  min-inline-size: calc(var(--spacing-800) * 3);
+  max-block-size: calc(100dvh - 2 * var(--spacing-800));
+  margin: var(--spacing-100) 0 0;
+  padding: var(--spacing-100);
+  overflow: auto;
+  border: var(--stroke-border) solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.vynt-header__list:popover-open {
+  display: grid;
+  gap: var(--spacing-50);
+}
+
+.vynt-header__list .vynt-nav-item {
+  inline-size: 100%;
+  justify-content: flex-start;
+}
+
+.vynt-header__wide-only {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .vynt-header__bar {
+    --_margin: var(--grid-margin-tablet);
+    --_padding: var(--spacing-400);
+    --_padding-stuck: var(--spacing-300);
+    gap: var(--spacing-200);
+  }
+
+  .vynt-header__nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* La liste s'affiche en ligne, popover fermé compris. */
+  .vynt-header__list,
+  .vynt-header__list:popover-open {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    min-inline-size: 0;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .vynt-header__list .vynt-nav-item {
+    inline-size: auto;
+    justify-content: center;
+  }
+
+  .vynt-header__wide-only {
+    display: inline-flex;
+  }
+
+  .vynt-header__menu-only {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vynt-header__bar {
+    --_margin: var(--grid-margin-desktop);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-header__bar {
+    transition-property: inline-size, max-inline-size, min-block-size, margin-block-start, padding, background-color,
+      border-color, backdrop-filter, --vynt-header-chamfer;
+    transition-duration: 0.5s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vynt-header__button {
+    transition: color 0.2s ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : fond opaque et bord visible, aux couleurs du système. */
+@media (forced-colors: active) {
+  .vynt-header__bar {
+    border-block-end: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-header__button {
+    color: ButtonText;
+  }
+}
