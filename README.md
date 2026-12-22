@@ -22,9 +22,10 @@ Ce dépôt contient la partie technique du système : les variables de couleur, 
 npm run build      # génère tokens.css, les sprites d'icônes et components.css
 npm run lint       # refuse les valeurs en dur
 npm test           # build, lint, tests du lint, contrastes et plugin
+npm run test:install  # installe le paquet dans un projet vide
 ```
 
-Aucune dépendance : Node 22 suffit.
+Aucune dépendance. Node 22 ou plus récent ; la CI teste avec Node 24.
 
 ```css
 @import "tokens/dist/tokens.css";
@@ -90,7 +91,7 @@ Codes de sortie : `0` conforme, `1` problèmes trouvés, `2` chemin introuvable 
    git tag v0.5.0
    git push origin v0.5.0
    ```
-3. La CI relance `npm test`, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
+3. La CI refuse un tag différent de `version`, relance les tests, génère `tokens.css` et crée la release GitHub avec les fichiers joints.
 
 ## Principe
 

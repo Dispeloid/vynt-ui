@@ -34,6 +34,7 @@
     "test:build": "node scripts/test-build.mjs",
     "test:themes": "node scripts/test-themes.mjs",
     "test:icons": "node scripts/test-icons.mjs",
-    "test:components": "node scripts/test-components.mjs"
+    "test:components": "node scripts/test-components.mjs",
+    "test:install": "node scripts/test-install.mjs"
   }
 }
