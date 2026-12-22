@@ -145,6 +145,28 @@
       "value": 720,
       "type": "number",
       "description": "Largeur maximale d'un paragraphe : 720 px."
+    },
+    "size_44": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": 44,
+      "type": "number",
+      "description": "44 px : cible tactile minimale (WCAG 2.5.5, niveau AAA)."
+    }
+  },
+  "Opacity": {
+    "opacity_80": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "OPACITY"
+        ]
+      },
+      "value": 80,
+      "type": "number",
+      "description": "80 %."
     }
   }
 }
