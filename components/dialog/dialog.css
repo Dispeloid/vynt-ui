@@ -302,8 +302,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .vynt-dialog,
   .vynt-dialog::backdrop {
-    transition-duration: 0.45s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-out);
   }
 
   .vynt-dialog {
@@ -321,7 +321,7 @@
   }
 
   .vynt-dialog__close svg {
-    transition: rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: rotate var(--duration-slow) var(--ease-out);
   }
 
   .vynt-dialog__close:hover svg {

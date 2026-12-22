@@ -1,0 +1,19 @@
+{
+  "Mouvement": {
+    "duration_fast": {
+      "value": "200ms",
+      "type": "duration",
+      "description": "200 ms. Retour immédiat à une action : couleur ou icône au survol."
+    },
+    "duration_slow": {
+      "value": "450ms",
+      "type": "duration",
+      "description": "450 ms. Changement de forme ou de place : header décollé, carte au survol, ouverture de la fenêtre."
+    },
+    "ease_out": {
+      "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "type": "cubicBezier",
+      "description": "Départ rapide, arrivée douce : cubic-bezier(0.22, 1, 0.36, 1). À utiliser avec duration_slow."
+    }
+  }
+}

@@ -53,8 +53,14 @@ function createFakeFigma() {
     createVariableCollection: makeCollection,
     createVariable(name, col, resolvedType) {
       if (typeof col !== "object") throw new Error("createVariable attend une collection");
+      let scopes = ["ALL_SCOPES"];
       const v = {
-        id: "v" + next++, name, resolvedType, description: "", scopes: ["ALL_SCOPES"],
+        id: "v" + next++, name, resolvedType, description: "",
+        get scopes() { return scopes; },
+        set scopes(list) {
+          if (/^(TIMING|EASING)$/.test(resolvedType)) throw new Error("Cannot set scopes on this variable type");
+          scopes = list;
+        },
         variableCollectionId: col.id, valuesByMode: {},
         setValueForMode(modeId, value) { v.valuesByMode[modeId] = value; },
       };
@@ -155,7 +161,7 @@ await test("import des tokens du dépôt dans un Figma vide", async () => {
   const report = await context.importFiles(repoFiles, true);
   assert.deepEqual(report.errors, []);
   assert.equal(report.created.length, plan.created.length);
-  assert.deepEqual(report.collectionsCreated, ["Primitives", "Sémantique", "Spacing & Border", "Typographie & Trait"]);
+  assert.deepEqual(report.collectionsCreated, ["Primitives", "Sémantique", "Spacing & Border", "Typographie & Trait", "Mouvement"]);
 });
 
 await test("l'export redonne exactement les fichiers du dépôt", async () => {
@@ -245,6 +251,32 @@ await test("couleurs : conversion hexadécimale aller-retour", () => {
     assert.equal(context.toHex(context.fromHex(hex)), hex);
   }
   assert.equal(context.toHex(context.fromHex("#FFF")), "#ffffff");
+});
+
+await test("mouvement : secondes et courbes de Figma converties dans les deux sens", async () => {
+  const find = (name) => [...figma._variables.values()].find((v) => v.name === name);
+  const slow = find("Mouvement/duration_slow");
+  const ease = find("Mouvement/ease_out");
+  const slowMode = Object.keys(slow.valuesByMode)[0];
+  assert.equal(slow.resolvedType, "TIMING");
+  assert.equal(slow.valuesByMode[slowMode], 0.45);
+  assert.deepEqual(plain(ease.valuesByMode[slowMode]), { type: "CUSTOM_CUBIC_BEZIER", easingFunctionCubicBezier: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 } });
+
+  // Figma garde des nombres sur 32 bits : l'arrondi doit redonner la valeur du dépôt
+  slow.setValueForMode(slowMode, Math.fround(0.45));
+  ease.setValueForMode(slowMode, { type: "CUSTOM_CUBIC_BEZIER", easingFunctionCubicBezier: { x1: Math.fround(0.22), y1: 1, x2: Math.fround(0.36), y2: 1 } });
+  assert.deepEqual(lib.diffFiles(repoFiles, (await context.exportFiles()).files).filter((d) => /Mouvement/.test(d.path)), []);
+
+  // Un préréglage de Figma n'a pas d'équivalent dans les fichiers : signalé, puis remis par l'import
+  ease.setValueForMode(slowMode, { type: "EASE_OUT" });
+  const { problems } = await context.exportFiles();
+  assert.ok(problems.includes("Mouvement/Mode 1 : Mouvement/ease_out n'est pas une courbe de Bézier personnalisée (ignorée)"));
+  const plan = await context.importFiles(repoFiles, true);
+  assert.deepEqual(plan.updated.map((u) => u.changes), [["valeur : EASE_OUT → cubic-bezier(0.22, 1, 0.36, 1)"]]);
+
+  for (const bad of ["200", "vite", ""]) assert.throws(() => raw.fromDuration(bad), /durée invalide/);
+  for (const bad of ["ease-out", "cubic-bezier(0.22, 1, 0.36)", "cubic-bezier(a, 1, 0.36, 1)", "cubic-bezier(, 1, 0.36, 1)"]) assert.throws(() => raw.fromBezier(bad), /courbe invalide/);
+  assert.equal(raw.fromDuration("0.2s"), 0.2);
 });
 
 await test("icônes : le SVG de Figma est nettoyé (currentColor, découpe et fond retirés)", () => {

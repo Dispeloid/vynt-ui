@@ -8,13 +8,14 @@ var TOKENS_DIR = "tokens/source/";
 var METADATA_PATH = TOKENS_DIR + "$metadata.json";
 var SETTINGS_KEY = "vynt-sync-settings";
 
-var TYPE_OUT = { COLOR: "color", FLOAT: "number", STRING: "text", BOOLEAN: "boolean" };
+var TYPE_OUT = { COLOR: "color", FLOAT: "number", STRING: "text", BOOLEAN: "boolean", TIMING: "duration", EASING: "cubicBezier" };
 var TYPE_IN = {
   color: "COLOR",
   number: "FLOAT", dimension: "FLOAT", spacing: "FLOAT", sizing: "FLOAT",
   borderRadius: "FLOAT", borderWidth: "FLOAT", fontSizes: "FLOAT", opacity: "FLOAT",
   boolean: "BOOLEAN",
   text: "STRING", string: "STRING",
+  duration: "TIMING", cubicBezier: "EASING",
 };
 
 // ---------- Valeurs ----------
@@ -39,6 +40,31 @@ function fromHex(hex) {
 
 function roundNumber(n) {
   return Math.round(n * 10000) / 10000;
+}
+
+// Durée : en secondes dans Figma (0.2), en millisecondes dans les fichiers ("200ms")
+function toDuration(seconds) {
+  return Math.round(seconds * 1000) + "ms";
+}
+
+function fromDuration(text) {
+  var m = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(String(text).trim());
+  if (!m) throw new Error("durée invalide " + JSON.stringify(text) + " (attendu : 200ms)");
+  return m[2] === "ms" ? Number(m[1]) / 1000 : Number(m[1]);
+}
+
+// Courbe : quatre nombres dans Figma, cubic-bezier(…) dans les fichiers. Renvoie null pour les autres
+// courbes de Figma (préréglages, ressorts), que les fichiers ne savent pas décrire.
+function toBezier(easing) {
+  var b = easing && easing.type === "CUSTOM_CUBIC_BEZIER" ? easing.easingFunctionCubicBezier : null;
+  return b ? "cubic-bezier(" + [b.x1, b.y1, b.x2, b.y2].map(roundNumber).join(", ") + ")" : null;
+}
+
+function fromBezier(text) {
+  var m = /^cubic-bezier\(([^)]*)\)$/.exec(String(text).trim());
+  var n = m ? m[1].split(",").map(function (x) { return x.trim() === "" ? NaN : Number(x); }) : [];
+  if (n.length !== 4 || n.some(isNaN)) throw new Error("courbe invalide " + JSON.stringify(text) + " (attendu : cubic-bezier(0.22, 1, 0.36, 1))");
+  return { type: "CUSTOM_CUBIC_BEZIER", easingFunctionCubicBezier: { x1: n[0], y1: n[1], x2: n[2], y2: n[3] } };
 }
 
 function isAlias(v) {
@@ -113,6 +139,14 @@ async function exportFiles() {
           value = toHex(raw);
         } else if (v.resolvedType === "FLOAT") {
           value = roundNumber(raw);
+        } else if (v.resolvedType === "TIMING") {
+          value = toDuration(raw);
+        } else if (v.resolvedType === "EASING") {
+          value = toBezier(raw);
+          if (!value) {
+            problems.push(setName + " : " + v.name + " n'est pas une courbe de Bézier personnalisée (ignorée)");
+            continue;
+          }
         } else {
           value = raw;
         }
@@ -183,6 +217,8 @@ function display(value, type, nameById) {
   if (value === undefined) return "(vide)";
   if (type === "COLOR") return toHex(value);
   if (type === "FLOAT") return String(roundNumber(value));
+  if (type === "TIMING") return toDuration(value);
+  if (type === "EASING") return toBezier(value) || value.type;
   return JSON.stringify(value);
 }
 
@@ -314,6 +350,12 @@ async function importFiles(files, apply) {
         } else if (entry.figmaType === "BOOLEAN") {
           desired = raw === true || raw === "true";
           desiredLabel = JSON.stringify(desired);
+        } else if (entry.figmaType === "TIMING") {
+          desired = fromDuration(raw);
+          desiredLabel = toDuration(desired);
+        } else if (entry.figmaType === "EASING") {
+          desired = fromBezier(raw);
+          desiredLabel = toBezier(desired);
         } else {
           desired = String(raw);
           desiredLabel = JSON.stringify(desired);
@@ -326,7 +368,7 @@ async function importFiles(files, apply) {
       var description = tokenField(entry.token, "description") || "";
       var ext = entry.token.$extensions;
       var scopes = ext && ext["com.figma.scopes"] ? ext["com.figma.scopes"] : ["ALL_SCOPES"];
-      if (entry.figmaType === "BOOLEAN") scopes = null; // pas de portée sur les booléens
+      if (/^(BOOLEAN|TIMING|EASING)$/.test(entry.figmaType)) scopes = null; // types sans portée : Figma refuse de la fixer
 
       v = entry.variable;
       var changes = [];

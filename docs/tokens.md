@@ -50,6 +50,25 @@ background: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), trans
 backdrop-filter: blur(var(--blur-surface));
 ```
 
+## Mouvement
+
+| Variable | Valeur | Usage |
+|---|---|---|
+| `--duration-fast` | 200 ms | Retour immédiat : couleur ou icône au survol |
+| `--duration-slow` | 450 ms | Changement de forme ou de place : header, carte, fenêtre |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Départ rapide, arrivée douce, avec `--duration-slow` |
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .carte svg {
+    transition: translate var(--duration-slow) var(--ease-out);
+  }
+}
+```
+
+- Toujours dans `prefers-reduced-motion: no-preference`, sauf un fondu court.
+- Une durée à usage unique reste dans son composant : 80 ms pour la navigation, 150 ms pour le fondu de la fenêtre en mouvement réduit.
+
 ## Typographie
 
 | Style | Police | Taille | Graisse | Interligne | Lettres |
