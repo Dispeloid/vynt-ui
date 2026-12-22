@@ -210,6 +210,17 @@
       "value": "{Red.red-100}",
       "type": "color",
       "description": "Référence dynamique : red-100. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "accent_graphic": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "SHAPE_FILL",
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Red.red-500}",
+      "type": "color",
+      "description": "Référence dynamique : red-500 (sombre, 3,76:1 sur bg_primary, 3,45:1 sur bg_secondary), red-600 (clair, 5,54:1 et 4,58:1). Accent des petits éléments graphiques posés sur le fond : repères de navigation, icônes au survol (WCAG 1.4.11, 3:1). Pour un fond plein (bouton, tag) : accent. Pour un texte : text_accent."
     }
   },
   "Link": {
