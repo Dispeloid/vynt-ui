@@ -1,0 +1,278 @@
+/* Carte VYNT UI (Figma : Carte). Visuel, tags, titre, description, action et liens externes.
+   L'action couvre toute la carte ; les liens externes restent cliquables au-dessus.
+   Coins haut droit et bas gauche biseautés. Les tags sont des .vynt-tag (components/tag/).
+   HTML et accessibilité : voir README.md. */
+
+.vynt-card {
+  --_bevel: var(--bevel-300);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Conteneur de requête : la carte prend la largeur de sa colonne, jamais celle de son contenu. */
+  container-type: inline-size;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+}
+
+/* Visuel bord à bord. Une seule cellule : le visuel, le voile et les tags se superposent. */
+.vynt-card__media {
+  display: grid;
+  grid-template: "media" minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 5 / 2;
+  overflow: hidden;
+}
+
+.vynt-card__media > *,
+.vynt-card__media::after {
+  grid-area: media;
+}
+
+/* Au repos : pâle, fondu vers la carte. Au survol et au focus : pleine opacité. */
+.vynt-card__visual {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+  mask: linear-gradient(black 20%, transparent) top / 100% 100% no-repeat;
+}
+
+.vynt-card:has(.vynt-card__action):is(:hover, :focus-within) .vynt-card__visual {
+  opacity: 1;
+  mask-size: 100% 500%; /* la partie pleine du masque couvre tout le visuel */
+}
+
+/* Voile du fond de la carte, au bas du visuel. z-index : l'opacité et le masque du visuel
+   le feraient passer devant. */
+.vynt-card__media::after {
+  content: "";
+  z-index: 1;
+  margin: calc(var(--stroke-border) * -1); /* déborde : sinon un liseré du visuel reste au bord */
+  background: linear-gradient(to top, var(--bg-secondary) 10%, transparent 55%);
+  pointer-events: none;
+}
+
+.vynt-card__tags {
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-100);
+  margin: 0;
+  padding: var(--spacing-200);
+  list-style: none;
+  pointer-events: none; /* un clic sur un tag ouvre la carte */
+}
+
+.vynt-card__tags > li {
+  display: flex;
+}
+
+.vynt-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  padding: var(--spacing-50) var(--spacing-300) var(--spacing-400);
+}
+
+/* Taille h3 dans une carte de 400 px ou plus, réduite jusqu'à h4 dans une carte étroite */
+.vynt-card__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: clamp(var(--font-size-h4), 7cqi, var(--font-size-h3));
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-h3);
+  letter-spacing: var(--letter-spacing-h1);
+  text-wrap: balance;
+}
+
+.vynt-card__description {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* En bas de la carte : les actions s'alignent d'une carte à l'autre */
+.vynt-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-200);
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-200);
+  border-block-start: var(--stroke-border) solid var(--border-subtle);
+}
+
+.vynt-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  min-block-size: var(--button-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Zone de clic : toute la carte */
+.vynt-card__action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.vynt-card__action svg {
+  flex: none;
+  inline-size: var(--spacing-250);
+  block-size: var(--spacing-250);
+  color: var(--text-accent);
+}
+
+/* Focus de la carte entière, dans le biseau : un outline serait coupé par clip-path.
+   Deux cadres découpés : l'anneau (dessus) et un filet du fond de la carte (dessous),
+   qui le détache d'un visuel clair. */
+.vynt-card:has(.vynt-card__action:focus-visible)::before,
+.vynt-card:has(.vynt-card__action:focus-visible)::after {
+  --_frame: var(--stroke-focus);
+  /* Biseau intérieur parallèle au biseau extérieur : b + e × (√2 - 1) */
+  --_inner: calc(var(--_bevel) + var(--_frame) * 0.4142);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--border-focus);
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel)),
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_inner)) var(--_frame),
+    calc(100% - var(--_frame)) var(--_inner),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_inner) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_inner)),
+    var(--_frame) var(--_frame)
+  );
+  pointer-events: none;
+}
+
+.vynt-card:has(.vynt-card__action:focus-visible)::before {
+  --_frame: calc(var(--stroke-focus) * 2);
+  background: var(--bg-secondary);
+}
+
+.vynt-card:has(.vynt-card__action:focus-visible) .vynt-card__action {
+  outline: none;
+}
+
+/* À venir : pas d'action, la carte ne s'ouvre pas */
+.vynt-card__soon {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--button-height);
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.vynt-card__soon,
+.vynt-card__link {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Au-dessus de la zone de clic de la carte */
+.vynt-card__link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-50);
+  min-block-size: var(--target-min);
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+
+.vynt-card__link:hover {
+  color: var(--text-primary);
+  text-decoration-thickness: var(--stroke-underline-hover);
+}
+
+.vynt-card__link:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+}
+
+.vynt-card__link svg {
+  flex: none;
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-200);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-card__visual {
+    transition: opacity 0.45s ease, mask-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vynt-card__action svg {
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vynt-card:hover .vynt-card__action svg {
+    translate: var(--spacing-100) 0;
+  }
+}
+
+/* Contraste élevé (Windows) : bord et focus aux couleurs du système, sans biseau ni voile */
+@media (forced-colors: active) {
+  .vynt-card {
+    border: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-card__media::after,
+  .vynt-card:has(.vynt-card__action:focus-visible)::before,
+  .vynt-card:has(.vynt-card__action:focus-visible)::after {
+    display: none;
+  }
+  .vynt-card:has(.vynt-card__action:focus-visible) {
+    outline: var(--stroke-focus) solid Highlight;
+  }
+}

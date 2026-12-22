@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : footer</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../layout/layout.css">
+<link rel="stylesheet" href="../link/link.css">
+<link rel="stylesheet" href="../toggle/toggle.css">
+<link rel="stylesheet" href="footer.css">
+<style>
+  body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  main { min-block-size: 60vh; padding-block: var(--spacing-500); }
+</style>
+</head>
+<body>
+<main id="haut" tabindex="-1">
+  <div class="vynt-container">
+    <h1>Footer</h1>
+    <button class="vynt-toggle vynt-toggle--theme" type="button">
+      <span class="vynt-toggle__rest">
+        <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_soleil"/></svg>
+        <span class="vynt-toggle__name">Passer au thème clair</span>
+      </span>
+      <span class="vynt-toggle__active">
+        <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_lune"/></svg>
+        <span class="vynt-toggle__name">Passer au thème sombre</span>
+      </span>
+    </button>
+  </div>
+</main>
+<footer class="vynt-footer">
+  <div class="vynt-container vynt-footer__row">
+    <p class="vynt-footer__mention">© 2026 Prénom Nom</p>
+    <ul class="vynt-footer__list" role="list">
+      <li><button class="vynt-link" type="button">À propos de ce site</button></li>
+      <li><a class="vynt-link" href="#github">GitHub</a></li>
+      <li><a class="vynt-link" href="#linkedin">LinkedIn</a></li>
+      <li><span class="vynt-footer__version">VYNT UI v0.6.0</span></li>
+      <li>
+        <button class="vynt-toggle vynt-toggle--text" type="button" aria-pressed="false" aria-label="Mettre les animations en pause">
+          <svg class="vynt-toggle__rest" aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_pause"/></svg>
+          <svg class="vynt-toggle__active" aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_lecture"/></svg>
+          <span class="vynt-toggle__label">Animations</span>
+        </button>
+      </li>
+      <li>
+        <button class="vynt-toggle vynt-toggle--text" type="button" aria-pressed="false" aria-label="Couper les sons">
+          <svg class="vynt-toggle__rest" aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_volume"/></svg>
+          <svg class="vynt-toggle__active" aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_muet"/></svg>
+          <span class="vynt-toggle__label">Sons</span>
+        </button>
+      </li>
+      <li>
+        <a class="vynt-link" href="#haut">
+          Haut de page
+          <svg aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_haut"/></svg>
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>
+<script type="module">
+document.querySelector(".vynt-toggle--theme")?.addEventListener("click", () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+});
+for (const toggle of document.querySelectorAll(".vynt-toggle[aria-pressed]")) {
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+  });
+}
+</script>
+</body>
+</html>
