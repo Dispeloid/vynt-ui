@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : carte</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../tag/tag.css">
+<link rel="stylesheet" href="../toggle/toggle.css">
+<link rel="stylesheet" href="card.css">
+<style>
+  body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  h1 { font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  main { padding: var(--spacing-300); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--spacing-300); max-inline-size: var(--grid-max-width); }
+  .visual { background: linear-gradient(135deg, var(--accent), var(--accent-graphic)); }
+  .cards > :nth-child(2) .visual { background: var(--text-primary); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Carte</h1>
+  <button class="vynt-toggle vynt-toggle--theme" type="button">
+    <span class="vynt-toggle__rest">
+      <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_soleil"/></svg>
+      <span class="vynt-toggle__name">Passer au thème clair</span>
+    </span>
+    <span class="vynt-toggle__active">
+      <svg aria-hidden="true"><use href="../../icons/dist/sprite-24.svg#icon_lune"/></svg>
+      <span class="vynt-toggle__name">Passer au thème sombre</span>
+    </span>
+  </button>
+  <div class="cards">
+    <article class="vynt-card" aria-labelledby="projet-1">
+      <div class="vynt-card__media">
+        <div class="vynt-card__visual visual"></div>
+        <ul class="vynt-card__tags" role="list" aria-label="Expertises">
+          <li><span class="vynt-tag">Design UI</span></li>
+          <li><span class="vynt-tag">Accessibilité</span></li>
+        </ul>
+      </div>
+      <div class="vynt-card__body">
+        <h2 class="vynt-card__title" id="projet-1">Un titre qui dit ce que le projet apporte</h2>
+        <p class="vynt-card__description">Une ou deux phrases pour situer le projet, le besoin et le résultat.</p>
+        <div class="vynt-card__actions">
+          <a class="vynt-card__action" href="#projet-1" id="projet-1-voir" aria-labelledby="projet-1-voir projet-1">
+            Voir le projet
+            <svg aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_suivant"/></svg>
+          </a>
+          <ul class="vynt-card__links" role="list">
+            <li>
+              <a class="vynt-card__link" href="#github" id="projet-1-github" aria-labelledby="projet-1-github projet-1">
+                GitHub
+                <svg aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_lien_externe"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="vynt-card__link" href="#figma" id="projet-1-figma" aria-labelledby="projet-1-figma projet-1">
+                Figma
+                <svg aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_lien_externe"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="vynt-card" aria-labelledby="projet-2">
+      <div class="vynt-card__media">
+        <div class="vynt-card__visual visual"></div>
+        <ul class="vynt-card__tags" role="list" aria-label="Expertises">
+          <li><span class="vynt-tag">Design UI</span></li>
+          <li><span class="vynt-tag">Accessibilité</span></li>
+        </ul>
+      </div>
+      <div class="vynt-card__body">
+        <h2 class="vynt-card__title" id="projet-2">Un visuel très contrasté</h2>
+        <p class="vynt-card__description">Le filet autour du visuel garde l'anneau de focus lisible (touche Tab).</p>
+        <div class="vynt-card__actions">
+          <a class="vynt-card__action" href="#projet-2" id="projet-2-voir" aria-labelledby="projet-2-voir projet-2">
+            Voir le projet
+            <svg aria-hidden="true"><use href="../../icons/dist/sprite-20.svg#icon_suivant"/></svg>
+          </a>
+          <ul class="vynt-card__links" role="list">
+            <li>
+              <a class="vynt-card__link" href="#github" id="projet-2-github" aria-labelledby="projet-2-github projet-2">
+                GitHub
+                <svg aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_lien_externe"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="vynt-card__link" href="#figma" id="projet-2-figma" aria-labelledby="projet-2-figma projet-2">
+                Figma
+                <svg aria-hidden="true"><use href="../../icons/dist/sprite-16.svg#icon_lien_externe"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </article>
+    <article class="vynt-card" aria-labelledby="projet-3">
+      <div class="vynt-card__media">
+        <div class="vynt-card__visual visual"></div>
+        <ul class="vynt-card__tags" role="list" aria-label="Expertises">
+          <li><span class="vynt-tag">Design UI</span></li>
+          <li><span class="vynt-tag">Accessibilité</span></li>
+        </ul>
+      </div>
+      <div class="vynt-card__body">
+        <h2 class="vynt-card__title" id="projet-3">Un projet pas encore publié</h2>
+        <p class="vynt-card__description">La carte ne s'ouvre pas et ne réagit pas au survol.</p>
+        <div class="vynt-card__actions">
+          <p class="vynt-card__soon">À venir</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+<script type="module">
+document.querySelector(".vynt-toggle--theme")?.addEventListener("click", () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+});
+for (const toggle of document.querySelectorAll(".vynt-toggle[aria-pressed]")) {
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+  });
+}
+</script>
+</body>
+</html>

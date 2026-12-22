@@ -1,0 +1,106 @@
+/* Bascule VYNT UI (Figma : Bascule). Bouton à deux états : thème, animations, sons.
+   Format icône par défaut, format texte avec .vynt-toggle--text.
+   Les deux icônes sont dans le HTML, le CSS montre celle de l'état en cours.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-50);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-toggle:hover {
+  color: var(--accent-graphic);
+}
+
+.vynt-toggle svg {
+  flex: none;
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Trait intérieur, sans décaler le contenu */
+.vynt-toggle:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+/* Format texte : au style d'un lien */
+.vynt-toggle--text {
+  gap: var(--spacing-50);
+  padding-inline: var(--spacing-100);
+  color: var(--link-default);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-small);
+}
+
+.vynt-toggle--text:hover {
+  color: var(--link-hover);
+}
+
+.vynt-toggle--text svg {
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-200);
+}
+
+.vynt-toggle__label {
+  text-decoration: underline;
+}
+
+.vynt-toggle--text:hover .vynt-toggle__label {
+  text-decoration-thickness: var(--stroke-underline-hover);
+}
+
+/* Icône selon l'état : aria-pressed, ou le thème de la page pour .vynt-toggle--theme */
+.vynt-toggle__rest {
+  display: inline-flex;
+}
+
+.vynt-toggle__active,
+.vynt-toggle[aria-pressed="true"] .vynt-toggle__rest,
+:root[data-theme="light"] .vynt-toggle--theme .vynt-toggle__rest {
+  display: none;
+}
+
+.vynt-toggle[aria-pressed="true"] .vynt-toggle__active,
+:root[data-theme="light"] .vynt-toggle--theme .vynt-toggle__active {
+  display: inline-flex;
+}
+
+/* Nom lu par les lecteurs d'écran, masqué à l'écran */
+.vynt-toggle__name {
+  position: absolute;
+  inline-size: var(--stroke-border);
+  block-size: var(--stroke-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-toggle {
+    transition: color 0.2s ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : couleurs du système */
+@media (forced-colors: active) {
+  .vynt-toggle {
+    color: ButtonText;
+  }
+  .vynt-toggle:focus-visible {
+    outline-color: Highlight;
+  }
+}

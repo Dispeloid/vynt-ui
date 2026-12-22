@@ -1,4 +1,5 @@
 /* Lien VYNT UI (Figma : Lien). Lien autonome, souligné dans tous les états.
+   S'applique aussi à un bouton qui doit ressembler à un lien.
    HTML et accessibilité : voir README.md. */
 
 .vynt-link {
@@ -6,13 +7,16 @@
   align-items: center;
   gap: var(--spacing-100);
   padding: var(--spacing-100);
+  border: 0;
   border-radius: var(--border-radius-50);
+  background: none;
   color: var(--link-default);
   font-family: var(--font-family-body);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Survol : même couleur, soulignement plus épais */

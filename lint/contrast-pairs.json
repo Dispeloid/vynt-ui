@@ -6,6 +6,12 @@
     "min": 4.5
   },
   {
+    "name": "Texte principal sur fond secondaire",
+    "fg": "text-primary",
+    "bg": "bg-secondary",
+    "min": 4.5
+  },
+  {
     "name": "Texte secondaire sur fond principal",
     "fg": "text-secondary",
     "bg": "bg-primary",
@@ -21,6 +27,12 @@
     "name": "Anneau de focus sur fond principal",
     "fg": "border-focus",
     "bg": "bg-primary",
+    "min": 3
+  },
+  {
+    "name": "Anneau de focus sur fond secondaire",
+    "fg": "border-focus",
+    "bg": "bg-secondary",
     "min": 3
   },
   {

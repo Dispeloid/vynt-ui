@@ -16,6 +16,12 @@ Désactivé : pas de `href`, et `aria-disabled="true"`.
 <a class="vynt-link" aria-disabled="true">Découvrir le projet</a>
 ```
 
+Bouton au style d'un lien, pour une action secondaire comme ouvrir une fenêtre :
+
+```html
+<button class="vynt-link" type="button">À propos de ce site</button>
+```
+
 ## États
 
 | État | Déclencheur | Texte | Soulignement |
@@ -29,7 +35,7 @@ Marge intérieure `--spacing-100`, rayon `--border-radius-50`.
 
 ## Accessibilité
 
-- Un lien mène quelque part (`href`). Pour une action, utiliser un bouton.
+- Un lien mène quelque part (`href`). Pour une action, utiliser un `<button>`, même s'il a l'apparence d'un lien.
 - Le libellé dit où va le lien, même lu seul (« Découvrir le projet VYNT », pas « En savoir plus »).
 - Le soulignement reste dans tous les états : la couleur n'est pas le seul repère.
 - Lien ouvrant un nouvel onglet : le dire dans le libellé.
