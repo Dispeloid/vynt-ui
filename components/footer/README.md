@@ -15,7 +15,7 @@ A besoin de `components/layout/layout.css`, `components/link/link.css` et `compo
     <ul class="vynt-footer__list" role="list">
       <li><button class="vynt-link" type="button">À propos de ce site</button></li>
       <li><a class="vynt-link" href="https://github.com/…">GitHub</a></li>
-      <li><span class="vynt-footer__version">VYNT UI v0.7.0</span></li>
+      <li><span class="vynt-footer__version">VYNT UI v0.8.0</span></li>
       <li><!-- bascule au format texte : voir components/toggle/ --></li>
       <li>
         <a class="vynt-link" href="#haut">
