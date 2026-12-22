@@ -72,7 +72,7 @@ backdrop-filter: blur(var(--blur-surface));
 ## Règles
 
 1. Un composant utilise une sémantique, jamais une primitive.
-2. Le rouge de marque passe uniquement par `--accent` et ses dérivés.
+2. Le rouge de marque passe uniquement par `--accent` et ses dérivés. Fond plein (bouton, tag) : `--accent`. Petit élément graphique posé sur le fond (repère, icône au survol) : `--accent-graphic`, plus clair en thème sombre pour atteindre 3:1. Texte : `--text-accent`.
 3. Pas de dégradé, pas d'effet de texture sur l'interface.
 4. Les tokens de statut ne servent qu'aux messages d'état : les retours du formulaire de contact du portfolio et les résultats d'audit de VYNT Acces (erreur détectée, à vérifier, aucune erreur). Jamais pour décorer, et toujours doublés par un texte : la couleur seule ne porte pas l'information (RGAA 3.1). Décidé le 03/12/2026 ; tout autre usage demande une nouvelle décision.
 5. Pas de `@property` sur un nom générique (`--_…`). Un `@property` vaut pour toute la page, et `--_nom` est réservé aux variables locales des composants : enregistrer `--_chamfer` casse le biseau de `.vynt-button`. Préfixer par le composant : `--site-header-chamfer`. Le lint le refuse.

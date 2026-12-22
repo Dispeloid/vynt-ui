@@ -1,6 +1,6 @@
 {
   "name": "vynt-ui",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "VYNT UI : tokens, lint, icônes, logos et composants du design system de Lyes Ouahrani.",
   "license": "MIT",
   "type": "module",
@@ -28,7 +28,7 @@
     "lint:derive": "node scripts/expect-fail.mjs lint/fixtures/derive",
     "contrast": "node scripts/check-contrast.mjs",
     "contrast:strict": "node scripts/check-contrast.mjs --strict",
-    "test": "npm run build && npm run test:build && npm run test:themes && npm run test:icons && npm run test:components && npm run lint && npm run lint:fixture && npm run lint:derive && npm run test:lint && npm run contrast && npm run test:figma-plugin",
+    "test": "npm run build && npm run test:build && npm run test:themes && npm run test:icons && npm run test:components && npm run lint && npm run lint:fixture && npm run lint:derive && npm run test:lint && npm run contrast:strict && npm run test:figma-plugin",
     "test:figma-plugin": "node figma-plugin/test.mjs",
     "test:lint": "node scripts/test-lint.mjs",
     "test:build": "node scripts/test-build.mjs",

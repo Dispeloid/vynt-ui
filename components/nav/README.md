@@ -24,9 +24,9 @@ Désactivé : sans `href`, donc hors du parcours au clavier.
 | État | Déclencheur | Repères | Texte |
 |---|---|---|---|
 | Défaut | | aucun | `--text-primary` |
-| Survol | `:hover` | 1 px, `--accent` | `--text-primary` |
-| Actif | `aria-current` | 2 px, `--accent` | `--text-accent` |
-| Pressé | `:active` | 2 px, `--accent`, rentrés | `--text-accent` |
+| Survol | `:hover` | 1 px, `--accent-graphic` | `--text-primary` |
+| Actif | `aria-current` | 2 px, `--accent-graphic` | `--text-accent` |
+| Pressé | `:active` | 2 px, `--accent-graphic`, rentrés | `--text-accent` |
 | Focus | `:focus-visible` | pointillés 2 px, `--border-focus` | inchangé |
 | Désactivé | `aria-disabled="true"` | petits, `--text-primary` | `--text-disabled` |
 

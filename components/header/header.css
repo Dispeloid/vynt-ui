@@ -137,7 +137,7 @@
 }
 
 .vynt-header__button:hover {
-  color: var(--accent);
+  color: var(--accent-graphic);
 }
 
 .vynt-header__button svg {
