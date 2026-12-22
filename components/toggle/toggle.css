@@ -91,7 +91,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .vynt-toggle {
-    transition: color 0.2s ease-out;
+    transition: color var(--duration-fast) ease-out;
   }
 }
 

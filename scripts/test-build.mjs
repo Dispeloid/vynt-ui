@@ -18,6 +18,9 @@ const expected = {
   "font-weight-semibold": "600",
   "opacity-80": "80%", // opacité : en %
   "letter-spacing-h1": "-0.01em", // espacement des lettres : em
+  "duration-fast": "200ms", // durées et courbes : telles quelles
+  "duration-slow": "450ms",
+  "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
   "font-family-heading": '"Fraunces Variable", "Fraunces", serif', // polices : guillemets et secours
   "font-family-body": '"IBM Plex Sans", sans-serif',
   "font-family-code": '"IBM Plex Mono", monospace',

@@ -240,12 +240,12 @@
   .vynt-header__bar {
     transition-property: inline-size, max-inline-size, min-block-size, margin-block-start, padding, background-color,
       border-color, backdrop-filter, --vynt-header-chamfer;
-    transition-duration: 0.5s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-out);
   }
 
   .vynt-header__button {
-    transition: color 0.2s ease-out;
+    transition: color var(--duration-fast) ease-out;
   }
 }
 
