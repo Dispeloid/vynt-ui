@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYNT UI : note</title>
+<link rel="stylesheet" href="../../tokens/dist/tokens.css">
+<link rel="stylesheet" href="../button/button.css">
+<link rel="stylesheet" href="note.css">
+<style>
+  body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+  body > main { display: grid; justify-items: start; gap: var(--spacing-300); padding: var(--spacing-500) var(--spacing-300); }
+  main > h1 { margin: 0; font-family: var(--font-family-heading); font-size: var(--font-size-h3); font-weight: var(--font-weight-regular); }
+  main > p { margin: 0; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Note</h1>
+  <button class="vynt-button vynt-button--secondary" type="button" data-theme-button>Changer de thème</button>
+  <div class="vynt-note" role="note">
+    <p class="vynt-note__label">À retenir</p>
+    <p class="vynt-note__text">Les tokens sont la seule source des couleurs et des espacements. Une valeur qui manque se crée dans Figma, puis arrive dans le code.</p>
+  </div>
+  <div class="vynt-note" role="note">
+    <p class="vynt-note__label">Contexte</p>
+    <div class="vynt-note__text">
+      <p>Une note peut contenir plusieurs paragraphes.</p>
+      <p>L'écart entre eux est le même qu'entre le libellé et le texte.</p>
+    </div>
+  </div>
+</main>
+<script type="module">
+document.querySelector("[data-theme-button]").addEventListener("click", () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+});
+</script>
+</body>
+</html>

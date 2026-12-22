@@ -100,5 +100,17 @@
     "fg": "accent-graphic",
     "bg": "bg-secondary",
     "min": 3
+  },
+  {
+    "name": "Contour des pouces sur fond principal",
+    "fg": "border-default",
+    "bg": "bg-primary",
+    "min": 3
+  },
+  {
+    "name": "Texte d’erreur sur fond principal",
+    "fg": "text-error",
+    "bg": "bg-primary",
+    "min": 4.5
   }
 ]
