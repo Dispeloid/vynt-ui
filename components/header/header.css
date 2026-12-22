@@ -86,7 +86,7 @@
   white-space: nowrap;
 }
 
-/* Signature : symbole et nom. Le tracé clair du symbole est en currentColor : il suit le thème. */
+/* Signature : symbole et nom. Un tracé en currentColor suit le thème. */
 .vynt-header__signature {
   display: inline-flex;
   align-items: center;
@@ -97,7 +97,7 @@
   color: var(--text-primary);
   font-family: var(--font-family-hud);
   /* 20 px dès que la place le permet, jusqu'à 14 px à 320 px de large : la signature et le menu
-     tiennent sur une ligne. 0.097 : taille de police pour 1 px de « Portfolio/2027 ». */
+     tiennent sur une ligne. 0.097 : taille de police pour 1 px d'une signature de 14 caractères. */
   font-size: clamp(
     var(--font-size-body-small),
     calc((100vw - 2 * var(--spacing-800) - var(--spacing-600)) * 0.097),
