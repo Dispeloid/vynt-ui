@@ -204,6 +204,16 @@
       "value": 0.08,
       "type": "number",
       "description": "En em : 8 % dans Figma."
+    },
+    "font_weight_extrabold": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "FONT_WEIGHT"
+        ]
+      },
+      "value": 800,
+      "type": "number",
+      "description": "Signature du header (Orbitron)."
     }
   },
   "Trait": {

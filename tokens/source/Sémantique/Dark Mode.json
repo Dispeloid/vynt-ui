@@ -86,43 +86,6 @@
       "description": "Référence dynamique : red-100 (sombre, 14,01:1 sur bg_secondary), red-700 (clair, 6,24:1 sur bg_secondary, 7,54:1 sur bg_primary). Texte en couleur d'accent : libellé de l'élément de navigation actif ou pressé. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
-  "Border": {
-    "border_default": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Neutral.neutral-400}",
-      "type": "color",
-      "description": "Référence dynamique : neutral-400 dans les deux thèmes (3,19:1 en sombre et 3,73:1 en clair sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_focus": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Neutral.neutral-50}",
-      "type": "color",
-      "description": "Référence dynamique : neutral-50 (sombre), neutral-950 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_subtle": {
-      "value": "{Neutral.neutral-800}",
-      "type": "color",
-      "description": "Référence dynamique : neutral-800 (sombre), neutral-200 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    },
-    "border_error": {
-      "$extensions": {
-        "com.figma.scopes": [
-          "STROKE_COLOR"
-        ]
-      },
-      "value": "{Statut.Error.error-600}",
-      "type": "color",
-      "description": "Référence dynamique : error-600 dans les deux thèmes (3,66:1 en sombre et 3,26:1 en clair sur bg_secondary). Contour d&#39;un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
-    }
-  },
   "Button": {
     "button_height": {
       "$extensions": {
@@ -188,6 +151,43 @@
       "value": "{Background.bg_primary}",
       "type": "color",
       "description": "Fond du bouton secondaire à l'état pressé. Alias sémantique vers Background/bg_primary. Aucune valeur en dur."
+    }
+  },
+  "Border": {
+    "border_default": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Neutral.neutral-400}",
+      "type": "color",
+      "description": "Référence dynamique : neutral-400 dans les deux thèmes (3,19:1 en sombre et 3,73:1 en clair sur bg_secondary, RGAA 3.3 / WCAG 1.4.11 : la bordure est le seul repère du champ). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_focus": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Neutral.neutral-50}",
+      "type": "color",
+      "description": "Référence dynamique : neutral-50 (sombre), neutral-950 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_subtle": {
+      "value": "{Neutral.neutral-800}",
+      "type": "color",
+      "description": "Référence dynamique : neutral-800 (sombre), neutral-200 (clair). Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
+    },
+    "border_error": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "STROKE_COLOR"
+        ]
+      },
+      "value": "{Statut.Error.error-600}",
+      "type": "color",
+      "description": "Référence dynamique : error-600 dans les deux thèmes (3,66:1 en sombre et 3,26:1 en clair sur bg_secondary). Contour d&#39;un champ en erreur. Utiliser les variables sémantiques dans les composants et maquettes, jamais les primitives directement."
     }
   },
   "Accent": {
@@ -396,6 +396,92 @@
       "value": "{Size.size_720}",
       "type": "number",
       "description": "Largeur maximale des paragraphes (mesure de lecture). Alias de size_720. Sur petit écran, la largeur disponible prime."
+    }
+  },
+  "Target": {
+    "target_min": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Size.size_44}",
+      "type": "number",
+      "description": "Cible tactile minimale : 44 × 44 px, niveau AAA (critère 2.5.5). En code : taille minimale, l'élément grandit si le texte grandit."
+    }
+  },
+  "Bevel": {
+    "bevel_100": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Spacing.spacing_100}",
+      "type": "number",
+      "description": "Biseau à 45°, coins haut droit et bas gauche : petits éléments (avis à deux pouces). Même valeur que spacing_100."
+    },
+    "bevel_150": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Spacing.spacing_150}",
+      "type": "number",
+      "description": "Biseau à 45°, coins haut droit et bas gauche : boutons, header décollé. Même valeur que spacing_150."
+    },
+    "bevel_300": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Spacing.spacing_300}",
+      "type": "number",
+      "description": "Biseau à 45°, coins haut droit et bas gauche : cartes, cadres, fenêtre sur mobile. Même valeur que spacing_300."
+    },
+    "bevel_400": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Spacing.spacing_400}",
+      "type": "number",
+      "description": "Biseau à 45°, coins haut droit et bas gauche : panneaux. Même valeur que spacing_400."
+    },
+    "bevel_600": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "WIDTH_HEIGHT"
+        ]
+      },
+      "value": "{Spacing.spacing_600}",
+      "type": "number",
+      "description": "Biseau à 45°, coins haut droit et bas gauche : fenêtre sur grand écran. Même valeur que spacing_600."
+    }
+  },
+  "Surface": {
+    "opacity_surface": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "OPACITY"
+        ]
+      },
+      "value": "{Opacity.opacity_80}",
+      "type": "number",
+      "description": "Opacité du fond des surfaces posées sur le contenu (header décollé), avec blur_surface."
+    },
+    "blur_surface": {
+      "$extensions": {
+        "com.figma.scopes": [
+          "EFFECT_FLOAT"
+        ]
+      },
+      "value": "{Spacing.spacing_100}",
+      "type": "number",
+      "description": "Flou derrière les surfaces translucides (header décollé)."
     }
   }
 }
