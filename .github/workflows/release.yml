@@ -12,12 +12,21 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+      - name: Vérifier que le tag correspond à package.json
+        run: |
+          version="v$(node -p 'require("./package.json").version')"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, mais package.json donne $version"
+            exit 1
+          fi
       - name: Vérifier (build, lint, contrastes)
         run: npm test
+      - name: Installer le paquet dans un projet vide
+        run: npm run test:install
       - name: Générer tokens.css, components.css et les sprites d'icônes
         run: npm run build
       - name: Créer la release et joindre tokens.css, components.css et les sprites

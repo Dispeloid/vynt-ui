@@ -1,11 +1,17 @@
 name: CI
-on: [push, pull_request]
+# Une exécution par pull request, une après chaque fusion. Les tags passent par release.yml, qui relance les tests.
+on:
+  pull_request:
+  push:
+    branches: [main]
 jobs:
-  test:
+  test: # nom exigé par la protection de main
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: npm test
+      - name: Installer le paquet dans un projet vide
+        run: npm run test:install
